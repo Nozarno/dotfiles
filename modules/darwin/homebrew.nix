@@ -44,7 +44,6 @@ in
       # Communication
       "discord"
       "signal"
-      #"nextcloud-talk"
 
       # Productivité
       "anytype"
