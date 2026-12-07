@@ -34,6 +34,8 @@
             inherit (final.stdenv.hostPlatform) system;
             config.allowUnfree = true;
           };
+          # Apps Craft (pkgs/craft) : pkgs.craft.wordcraft, pkgs.craft.pdfcraft…
+          craft = final.callPackage ./pkgs/craft { };
         })
       ];
 
@@ -145,6 +147,12 @@
           description = "IA locale avec Ollama, modèles rangés dans le projet";
         };
       };
+
+      # Apps Craft, aussi installables à la main : `nix run ~/dotfiles#wordcraft`.
+      # (filterAttrs retire les fonctions `override` ajoutées par callPackage.)
+      packages.aarch64-darwin = nixpkgs.lib.filterAttrs (_: nixpkgs.lib.isDerivation) (
+        nixpkgs.legacyPackages.aarch64-darwin.callPackage ./pkgs/craft { }
+      );
 
       formatter.aarch64-darwin = nixpkgs.legacyPackages.aarch64-darwin.nixfmt;
       formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;

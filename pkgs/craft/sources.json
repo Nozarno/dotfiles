@@ -1,0 +1,240 @@
+{
+  "anicraft": {
+    "nom": "AniCraft",
+    "description": "2D vector animation",
+    "version": "0.3.0",
+    "equipe": "DJ6XS33FX8",
+    "app": {
+      "url": "https://github.com/storytold/anicraft/releases/download/v0.3.0/anicraft-0.3.0-macos-universal.dmg",
+      "sha256": "4f49f9a2a19d7ef870c6d18f3043fee90801322207e199094deb91d74825824e"
+    },
+    "cli": {
+      "url": "https://github.com/storytold/anicraft/releases/download/v0.3.0/anicraft-cli-0.3.0-macos-universal.zip",
+      "sha256": "98cad0029ea455448c737bcefa0abac257dd8728fb25147d349a2af52e688607"
+    }
+  },
+  "cadcraft": {
+    "nom": "CADCraft",
+    "description": "Computer-aided design and drafting",
+    "version": "0.21.0",
+    "equipe": "DJ6XS33FX8",
+    "app": {
+      "url": "https://github.com/storytold/cadcraft/releases/download/v0.21.0/cadcraft-0.21.0-macos-universal.dmg",
+      "sha256": "e5b64321393ae4d2dd3a24c320e57b7d8d4977c0b1b7ec627ee11a4308019c1c"
+    },
+    "cli": {
+      "url": "https://github.com/storytold/cadcraft/releases/download/v0.21.0/cadcraft-cli-0.21.0-macos-universal.zip",
+      "sha256": "18419d96cc384c04c1939c35e3e73fd1958f195440a36d67004469122ff4b202"
+    }
+  },
+  "craft-anything": {
+    "nom": "Craft Anything",
+    "description": "Find out how any software works, then craft your own",
+    "version": "0.6.1",
+    "equipe": "DJ6XS33FX8",
+    "app": {
+      "url": "https://github.com/storytold/craft-anything/releases/download/v0.6.1/craft-anything-0.6.1-macos-universal.dmg",
+      "sha256": "bbb777d221a4ffe693323c1b6e625f02e71bfa04d74d32a5d50c4542655ed664"
+    },
+    "cli": {
+      "url": "https://github.com/storytold/craft-anything/releases/download/v0.6.1/craft-anything-cli-0.6.1-macos-universal.zip",
+      "sha256": "ddbae05f52a5526e149f656b0b44cf73a60ad9ec0a33d718f330bf231b988c2f"
+    }
+  },
+  "deckcraft": {
+    "nom": "DeckCraft",
+    "description": "Presentations and slide shows",
+    "version": "0.20.0",
+    "equipe": "DJ6XS33FX8",
+    "app": {
+      "url": "https://github.com/storytold/deckcraft/releases/download/v0.20.0/deckcraft-0.20.0-macos-universal.dmg",
+      "sha256": "e820ee8f0d4cf938de1e759607a45e6361111c938eca1491c796d5825d6ead86"
+    },
+    "cli": {
+      "url": "https://github.com/storytold/deckcraft/releases/download/v0.20.0/deckcraft-cli-0.20.0-macos-universal.zip",
+      "sha256": "bf4bbf5e44cc6f764c6ef8b6c1aad1479e7ea10871177b0aee752aeeec567dc0"
+    }
+  },
+  "designcraft": {
+    "nom": "DesignCraft",
+    "description": "Page layout and publishing",
+    "version": "0.22.0",
+    "equipe": "DJ6XS33FX8",
+    "app": {
+      "url": "https://github.com/storytold/designcraft/releases/download/v0.22.0/designcraft-0.22.0-macos-universal.dmg",
+      "sha256": "46ad9c9826ec5915d4682d22b5add6dab96e34b4b1ae77bdaec2284412dd3443"
+    },
+    "cli": {
+      "url": "https://github.com/storytold/designcraft/releases/download/v0.22.0/designcraft-cli-0.22.0-macos-universal.zip",
+      "sha256": "f960151bfabac87b6aa413a7ebe92722127db3c9ce2d02b2b6353627ef0e5680"
+    }
+  },
+  "effectcraft": {
+    "nom": "EffectCraft",
+    "description": "Motion graphics and visual effects",
+    "version": "0.26.0",
+    "equipe": "DJ6XS33FX8",
+    "app": {
+      "url": "https://github.com/storytold/effectcraft/releases/download/v0.26.0/effectcraft-0.26.0-macos-universal.dmg",
+      "sha256": "0e522f524168be056d575c216f8ff0c94ecf917f3b1f806e352c82af60209179"
+    },
+    "cli": {
+      "url": "https://github.com/storytold/effectcraft/releases/download/v0.26.0/effectcraft-cli-0.26.0-macos-universal.zip",
+      "sha256": "07bab56824ada3801cefee396beb901b275196fcbe9da80dc967744dc1703a90"
+    }
+  },
+  "figcraft": {
+    "nom": "FigCraft",
+    "description": "Interface design and prototyping",
+    "version": "0.20.0",
+    "equipe": "DJ6XS33FX8",
+    "app": {
+      "url": "https://github.com/storytold/figcraft/releases/download/v0.20.0/figcraft-0.20.0-macos-universal.dmg",
+      "sha256": "862249c3c6b1a814bd901e6d57275029324b84aa10175e4ed9b040e75d73887e"
+    },
+    "cli": {
+      "url": "https://github.com/storytold/figcraft/releases/download/v0.20.0/figcraft-cli-0.20.0-macos-universal.zip",
+      "sha256": "18afa7cce8e246f7c4e243cb190f4238d6cf29cb74e49a9e9dde4afad6e589bd"
+    }
+  },
+  "filmcraft": {
+    "nom": "FilmCraft",
+    "description": "Video editing, color and sound",
+    "version": "0.21.1",
+    "equipe": "DJ6XS33FX8",
+    "app": {
+      "url": "https://github.com/storytold/filmcraft/releases/download/v0.21.1/filmcraft-0.21.1-macos-universal.dmg",
+      "sha256": "9863884af2e4cb3ef357d5ddd373f62c624d62f8fec9f31d09a136b243d533c3"
+    },
+    "cli": {
+      "url": "https://github.com/storytold/filmcraft/releases/download/v0.21.1/filmcraft-cli-0.21.1-macos-universal.zip",
+      "sha256": "97580c16a9ec5f45ca2748fd5d59d689317f947a4776b17a7e236401db877b75"
+    }
+  },
+  "gridcraft": {
+    "nom": "GridCraft",
+    "description": "Spreadsheets and data",
+    "version": "0.20.0",
+    "equipe": "DJ6XS33FX8",
+    "app": {
+      "url": "https://github.com/storytold/gridcraft/releases/download/v0.20.0/gridcraft-0.20.0-macos-universal.dmg",
+      "sha256": "219bb77ca8dcd1a32d05db241c3ffef5dcfa263740c53dbdd44a235e4c59a098"
+    },
+    "cli": {
+      "url": "https://github.com/storytold/gridcraft/releases/download/v0.20.0/gridcraft-cli-0.20.0-macos-universal.zip",
+      "sha256": "bc35bdc767ee4e058688d4c96b70946163bfb2ed5aea009af6d9521d2b14f9cd"
+    }
+  },
+  "lightcraft": {
+    "nom": "LightCraft",
+    "description": "Photo library and raw development",
+    "version": "0.22.0",
+    "equipe": "DJ6XS33FX8",
+    "app": {
+      "url": "https://github.com/storytold/lightcraft/releases/download/v0.22.0/lightcraft-0.22.0-macos-universal.dmg",
+      "sha256": "296583a9771d5c14525d32a43f70275699303a6910774f49f14e4dcaf31a8c24"
+    },
+    "cli": {
+      "url": "https://github.com/storytold/lightcraft/releases/download/v0.22.0/lightcraft-cli-0.22.0-macos-universal.zip",
+      "sha256": "ebe8f7f8f8e552d95cb46a5c698c4841e6028430882b5c30f2efed01ea4d6fb0"
+    }
+  },
+  "materialcraft": {
+    "nom": "MaterialCraft",
+    "description": "Procedural material design",
+    "version": "0.5.0",
+    "equipe": "DJ6XS33FX8",
+    "app": {
+      "url": "https://github.com/storytold/materialcraft/releases/download/v0.5.0/materialcraft-0.5.0-macos-universal.dmg",
+      "sha256": "a471ee23105a7d18f8a1805f9beb72c74793fbb1ed4e6a2b8f9d506893f25191"
+    },
+    "cli": {
+      "url": "https://github.com/storytold/materialcraft/releases/download/v0.5.0/materialcraft-cli-0.5.0-macos-universal.zip",
+      "sha256": "8eb943f46ea2b32de7a54a8579f54fce3b4257cb09fc3c99fb34d786a9b75d0c"
+    }
+  },
+  "pdfcraft": {
+    "nom": "PdfCraft",
+    "description": "Reading, organizing and protecting PDFs",
+    "version": "0.23.2",
+    "equipe": "DJ6XS33FX8",
+    "app": {
+      "url": "https://github.com/storytold/pdfcraft/releases/download/v0.23.2/pdfcraft-0.23.2-macos-universal.dmg",
+      "sha256": "26aefff5acf556411ba715586a4e299290466a6e45c9950c98b2806b977ac564"
+    },
+    "cli": {
+      "url": "https://github.com/storytold/pdfcraft/releases/download/v0.23.2/pdfcraft-cli-0.23.2-macos-universal.zip",
+      "sha256": "f071830bfe1db6511787296131abba08a6ba450a1871da2c10fe7b6377141bf4"
+    }
+  },
+  "photocraft": {
+    "nom": "PhotoCraft",
+    "description": "Image editing",
+    "version": "0.24.3",
+    "equipe": "DJ6XS33FX8",
+    "app": {
+      "url": "https://github.com/storytold/photocraft/releases/download/v0.24.3/photocraft-0.24.3-macos-universal.dmg",
+      "sha256": "d6da628a26a35c45874c2591ec8c32beb9c790190618b09cc8a9f73d5d196853"
+    },
+    "cli": {
+      "url": "https://github.com/storytold/photocraft/releases/download/v0.24.3/photocraft-cli-0.24.3-macos-universal.zip",
+      "sha256": "f504bf72b91905864a91510532945f9e3dbd97754181db056e7dd2ed4e52ee15"
+    }
+  },
+  "soundcraft": {
+    "nom": "SoundCraft",
+    "description": "Recording, editing and mixing audio",
+    "version": "0.21.0",
+    "equipe": "DJ6XS33FX8",
+    "app": {
+      "url": "https://github.com/storytold/soundcraft/releases/download/v0.21.0/soundcraft-0.21.0-macos-universal.dmg",
+      "sha256": "68699f641ca74ff05217257b116444a672d4a9d44759788eb71d68554bbce752"
+    },
+    "cli": {
+      "url": "https://github.com/storytold/soundcraft/releases/download/v0.21.0/soundcraft-cli-0.21.0-macos-universal.zip",
+      "sha256": "8f765ae92917254b5231d75e89acf903f7258f23d1604305385fbe93efcdb6a7"
+    }
+  },
+  "texturecraft": {
+    "nom": "TextureCraft",
+    "description": "3D texture painting",
+    "version": "0.7.1",
+    "equipe": "DJ6XS33FX8",
+    "app": {
+      "url": "https://github.com/storytold/texturecraft/releases/download/v0.7.1/texturecraft-0.7.1-macos-universal.dmg",
+      "sha256": "4df273be85021fdada61cea7f10191f8f9d96dafd29d63424ac7f74cc3abc0e0"
+    },
+    "cli": {
+      "url": "https://github.com/storytold/texturecraft/releases/download/v0.7.1/texturecraft-cli-0.7.1-macos-universal.zip",
+      "sha256": "5a38a19576c0c99f09833ef16da570def8ea62331c6985612e6b2f3997d1f685"
+    }
+  },
+  "vectorcraft": {
+    "nom": "VectorCraft",
+    "description": "Vector illustration",
+    "version": "0.25.3",
+    "equipe": "DJ6XS33FX8",
+    "app": {
+      "url": "https://github.com/storytold/vectorcraft/releases/download/v0.25.3/vectorcraft-0.25.3-macos-universal.dmg",
+      "sha256": "140024ce2f21ad467207f4d87aa7e815024cfc1e49c3e4ab26d19a942135c6f1"
+    },
+    "cli": {
+      "url": "https://github.com/storytold/vectorcraft/releases/download/v0.25.3/vectorcraft-cli-0.25.3-macos-universal.zip",
+      "sha256": "b5ade5891b24b27aed8a4f854d8a06fe95c24c2031d334a6e579f82bd0fc3631"
+    }
+  },
+  "wordcraft": {
+    "nom": "WordCraft",
+    "description": "Writing and document design",
+    "version": "0.20.2",
+    "equipe": "DJ6XS33FX8",
+    "app": {
+      "url": "https://github.com/storytold/wordcraft/releases/download/v0.20.2/wordcraft-0.20.2-macos-universal.dmg",
+      "sha256": "51e4acf47bb1bf7e52dddb92daab16624b34a36ffbd474a85c43243f9a907362"
+    },
+    "cli": {
+      "url": "https://github.com/storytold/wordcraft/releases/download/v0.20.2/wordcraft-cli-0.20.2-macos-universal.zip",
+      "sha256": "fe1eb0b997a12a5d21b9c5b1d8f67254ef26345026ca778d6f15b28279368977"
+    }
+  }
+}
