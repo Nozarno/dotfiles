@@ -140,7 +140,7 @@
         };
         web = {
           path = ./templates/web;
-          description = "Projet web (nodejs, stylelint)";
+          description = "Projet web (nodejs, stylelint, FigCraft sur macOS)";
         };
         ia = {
           path = ./templates/ia;
