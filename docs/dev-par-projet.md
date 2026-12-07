@@ -16,10 +16,36 @@ Avantages :
 | `rust` | rustc, cargo, clippy, rustfmt, rust-analyzer |
 | `python` | python3 + pytest, ruff |
 | `php` | php, composer |
-| `web` | nodejs, stylelint |
+| `web` | nodejs, stylelint ; sur macOS, FigCraft et son serveur MCP |
 | `ia` | ollama + client Python, modèles rangés dans le projet |
+| `video` | ffmpeg, MKVToolNix…, dossiers médias/cache/exports, script DaVinci |
 
 Ils sont dans `~/dotfiles/templates/`.
+
+### Serveurs MCP par projet
+
+Un modèle peut contenir un fichier `.mcp.json` : il déclare les serveurs MCP
+(des apps que l'IA peut utiliser) **pour ce projet seulement**. Exemple dans le
+modèle `web` : FigCraft, qui ne lit que dans le projet et n'écrit que dans `design/`.
+
+- Lancez `claude` **depuis le dossier du projet** (après `direnv allow`) : le CLI
+  `figcraft-cli` n'existe que dans l'environnement du projet.
+- Au premier lancement, Claude Code demande d'approuver les serveurs du projet.
+- Pour une app Craft du quotidien dans un autre projet, ajoutez par exemple :
+
+```json
+{
+  "mcpServers": {
+    "wordcraft": {
+      "command": "wordcraft-cli",
+      "args": ["mcp", "--automation-read-root", ".", "--automation-write-root", "documents"]
+    }
+  }
+}
+```
+
+Le dossier de lecture doit exister. Sans le lanceur ArtCraft, l'IA travaille sur
+les fichiers et ne pilote pas la fenêtre ouverte.
 
 ---
 
