@@ -39,6 +39,7 @@ in
 
       # Navigateurs
       "brave-browser"
+      "google-chrome"
       "tor-browser"
 
       # Communication
