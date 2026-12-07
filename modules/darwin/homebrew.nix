@@ -49,6 +49,7 @@
       # Productivité
       "obsidian"
       "calibre"
+      "onlyoffice" # bureautique de secours si un document Craft s'affiche mal
 
       # Création et médias
       "obs"
@@ -56,7 +57,7 @@
       "affinity"
       "vlc"
       "nozarno/tap/davinci-resolve-studio"
-      "commandpost"
+      "commandpost" # Speed Editor ; dépend de Marker Toolbox (masApps), voir docs/commandpost.md
       "downie"
 
       # Accès distant, temporaire, pour dépanner : installe des services root.
@@ -84,7 +85,7 @@
     # mas tourne sous le compte admin : celui-ci doit être connecté à l'App Store.
     masApps = {
       "Bitwarden" = 1352778147;
-      "Marker Toolbox" = 6446810965;
+      "Marker Toolbox" = 6446810965; # requis par CommandPost
       "NordVPN" = 905953485;
       "Things 3" = 904280696;
       "WhatsApp" = 310633997;
