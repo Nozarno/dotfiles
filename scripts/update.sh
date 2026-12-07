@@ -14,10 +14,16 @@ fi
 
 nix flake update
 
-if git diff --quiet flake.lock; then
+# Apps Craft : en cas d'échec d'une vérification, le script alerte et garde les
+# anciennes versions ; le reste de la mise à jour continue.
+if [[ "$(uname -s)" == Darwin ]]; then
+  "$FLAKE/scripts/maj-craft.sh" || echo "Apps Craft non mises à jour : voir l'alerte ci-dessus." >&2
+fi
+
+if git diff --quiet flake.lock pkgs/craft/sources.json; then
   echo "Déjà à jour."
 else
-  git commit -q -m "Mise à jour des entrées du flake" flake.lock
+  git commit -q -m "Mise à jour des entrées du flake et des apps Craft" flake.lock pkgs/craft/sources.json
   git push -q
   echo "flake.lock mis à jour et poussé sur GitHub."
 fi
