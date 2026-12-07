@@ -46,9 +46,7 @@ in
       "signal"
 
       # Productivité
-      "anytype"
       "obsidian"
-      "onlyoffice"
       "calibre"
 
       # Création et médias
