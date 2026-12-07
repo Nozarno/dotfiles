@@ -49,7 +49,7 @@ vérifier** qu'elle contient bien vos clés.
 - licences : DaVinci Resolve Studio, Affinity, etc. ;
 - mot de passe Wi-Fi.
 
-**Données hors du dépôt** : copiez ou synchronisez (Nextcloud) vos documents.
+**Données hors du dépôt** : copiez vos documents sur un disque externe.
 Tout ce qui est sur le disque sera effacé.
 
 ## 2. Effacer le Mac

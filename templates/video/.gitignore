@@ -1,5 +1,5 @@
 .direnv/
-# Fichiers lourds : sauvegardez-les ailleurs (disque externe, Nextcloud).
+# Fichiers lourds : sauvegardez-les ailleurs (disque externe).
 medias/*
 cache/*
 proxies/*
