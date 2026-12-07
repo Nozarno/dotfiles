@@ -35,6 +35,7 @@ in
       "alt-tab"
       "mac-mouse-fix" # gestes et boutons de la MX Master 3, à la place de Logi Options+
       "cloudflare-warp"
+      "the-unarchiver"
 
       # Navigateur
       "brave-browser"
