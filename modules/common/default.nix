@@ -21,10 +21,6 @@
   programs.zsh.enableCompletion = false;
   environment.pathsToLink = [ "/share/zsh" ];
 
-  fonts.packages = with pkgs; [
-    nerd-fonts.jetbrains-mono
-    nerd-fonts.fira-code
-    nerd-fonts.hack
-    nerd-fonts.symbols-only
-  ];
+  # Police utilisée par Zed et le terminal.
+  fonts.packages = [ pkgs.nerd-fonts.hack ];
 }

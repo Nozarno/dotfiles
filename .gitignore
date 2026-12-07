@@ -5,17 +5,19 @@
 # Éditeurs
 *~
 *.swp
-\#*\#
-.#*
 
-# Nix
+# Nix et direnv
 result
 result-*
+.direnv/
 
 # Fichiers générés par zsh (au cas où)
 .zcompdump*
 .zsh_history
 .zsh_sessions/
+
+# Zed : base de données locale des prompts de l'agent
+config/zed/.config/zed/prompts/
 
 # Git : identité pro et réglages propres à une machine
 config/git/.config/git/work

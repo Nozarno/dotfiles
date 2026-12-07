@@ -8,6 +8,8 @@
     ./packages.nix
   ];
 
+  # Compte standard : reçoit les préférences macOS (Dock, Finder…) et home-manager.
+  # Le compte admin est créé à la main à l'installation de macOS (voir README).
   system.primaryUser = username;
   users.users.${username}.home = "/Users/${username}";
 

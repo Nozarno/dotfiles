@@ -1,10 +1,14 @@
 # Applications macOS via Homebrew, gérées de façon déclarative.
 # Ce qui n'est pas listé ici est désinstallé à chaque `darwin-rebuild switch`.
 # Homebrew lui-même doit être installé avant (voir scripts/bootstrap.sh).
-{ config, lib, ... }:
+#
+# Homebrew appartient au compte admin : lui seul peut installer dans /Applications
+# et lancer les installateurs .pkg qui demandent sudo. Le compte standard utilise
+# les apps mais ne lance jamais `brew` lui-même.
+{ adminUser, lib, ... }:
 let
-  user = config.system.primaryUser;
-  home = config.users.users.${user}.home;
+  user = adminUser;
+  home = "/Users/${adminUser}";
 
   # Taps tiers, sous la forme "utilisateur/nom".
   # Sécurité : un tap tiers peut exécuter du code à chaque activation.
@@ -14,6 +18,7 @@ in
 {
   homebrew = {
     enable = true;
+    inherit user;
 
     onActivation = {
       autoUpdate = true;
@@ -31,9 +36,8 @@ in
       "logi-options+"
       "cloudflare-warp"
 
-      # Navigateurs
+      # Navigateur
       "brave-browser"
-      "google-chrome"
 
       # Communication
       "discord"
@@ -57,7 +61,6 @@ in
 
       # Cloud
       "nextcloud"
-      "google-drive"
 
       # Développement et IA
       "zed"
@@ -67,10 +70,9 @@ in
     ];
 
     # Identifiants : `mas search <nom>`.
+    # mas tourne sous le compte admin : celui-ci doit être connecté à l'App Store.
     masApps = {
-      "Adblock Plus" = 1432731683;
       "Bitwarden" = 1352778147;
-      "Dark Reader" = 1438243180;
       "Marker Toolbox" = 6446810965;
       "NordVPN" = 905953485;
       "Things 3" = 904280696;

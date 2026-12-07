@@ -21,7 +21,7 @@ in
   xdg.configFile = lib.genAttrs [
     "zsh"
     "git"
-    "doom"
+    "zed"
   ] linkConfig;
 
   # Fichiers à la racine de ~ (rares).

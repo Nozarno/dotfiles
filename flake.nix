@@ -22,7 +22,10 @@
       ...
     }:
     let
+      # Compte standard de tous les jours (sans droits admin).
       username = "nozarno";
+      # Compte administrateur, utilisé seulement pour sudo, Homebrew et les rebuilds (macOS).
+      adminUser = "admin";
 
       # Rend disponible pkgs.unstable.<paquet> pour les versions récentes.
       overlays = [
@@ -35,7 +38,14 @@
       ];
 
       # Arguments disponibles dans tous les modules (système et home-manager).
-      specialArgs = { inherit self inputs username; };
+      specialArgs = {
+        inherit
+          self
+          inputs
+          username
+          adminUser
+          ;
+      };
 
       # Home-manager intégré au système (macOS et NixOS).
       homeManagerModule = {
@@ -111,6 +121,30 @@
 
       # Exemple : homeConfigurations."nozarno@<pc>" = mkHome { system = "x86_64-linux"; };
       homeConfigurations = { };
+
+      # Environnements de dev par projet : `nix flake init -t ~/dotfiles#rust`, puis `direnv allow`.
+      templates = {
+        rust = {
+          path = ./templates/rust;
+          description = "Projet Rust (rustc, cargo, clippy, rust-analyzer)";
+        };
+        python = {
+          path = ./templates/python;
+          description = "Projet Python (python3, pytest, ruff)";
+        };
+        php = {
+          path = ./templates/php;
+          description = "Projet PHP (php, composer)";
+        };
+        web = {
+          path = ./templates/web;
+          description = "Projet web (nodejs, stylelint)";
+        };
+        ia = {
+          path = ./templates/ia;
+          description = "IA locale avec Ollama, modèles rangés dans le projet";
+        };
+      };
 
       formatter.aarch64-darwin = nixpkgs.legacyPackages.aarch64-darwin.nixfmt;
       formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;

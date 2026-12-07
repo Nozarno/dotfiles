@@ -34,6 +34,7 @@ zsh_plugin zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 unfunction zsh_plugin
 
 command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
+command -v direnv >/dev/null && eval "$(direnv hook zsh)"
 
 # --- Prompt ---
 PROMPT='%F{blue}%~%f %(?.%F{green}.%F{red})❯%f '

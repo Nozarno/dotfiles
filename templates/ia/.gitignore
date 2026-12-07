@@ -1,0 +1,3 @@
+# Modèles téléchargés (plusieurs Go) : jamais dans git
+.ollama/
+.direnv/
