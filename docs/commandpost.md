@@ -5,44 +5,26 @@
 clavier de montage Blackmagic). Il ajoute des actions et des profils que Resolve
 ne propose pas seul.
 
-## Licence : gratuit, mais pas tout à fait
+## Installation et dépendances
 
-| Version | Prix | État |
+Tout est déclaré dans `modules/darwin/homebrew.nix` :
+
+| Élément | Installé par | Rôle |
 |---|---|---|
-| **v2** (2.1.0, installée) | code open source (MIT), **mais** utilisable seulement si l'on possède au moins **une app LateNite payante** du Mac App Store | plus maintenue activement |
-| **v3** | 79,99 USD sur le Mac App Store | version Mac pas encore validée par Apple (au 7 décembre 2026) |
+| `commandpost` | cask Homebrew | CommandPost v2 |
+| Marker Toolbox | `mas` (Mac App Store) | **requis** : CommandPost v2 ne démarre que si une app LateNite du Mac App Store est présente |
+| DaVinci Resolve Studio | tap `nozarno/tap` | l'application pilotée |
 
-**Le « logiciel acheté »** dont vous vous souveniez est très probablement
-**Marker Toolbox** (`com.latenitefilms.MarkerToolbox`), une app LateNite. C'est
-elle qui débloque la v2. Elle est déjà dans la config (`masApps` dans
-`modules/darwin/homebrew.nix`).
+Marker Toolbox s'installe avec l'Apple ID du compte `admin` : il doit être
+connecté à l'App Store (voir [installation.md](installation.md#6-restaurer-et-finaliser)).
 
-Configuration requise pour la v3 : Apple silicon, macOS 15.6 ou plus récent,
-DaVinci Resolve 21.2 ou plus récent. Le Speed Editor y est pris en charge
-directement en USB (HID), sans pilote Blackmagic.
+La v2 n'est plus activement développée. Une v3 est annoncée sur le Mac App Store :
+à réexaminer quand elle sortira.
+Documentation : [commandpost.fcp.cafe](https://commandpost.fcp.cafe/commandpost-v2/installation/).
 
-**Recommandation** : rester en v2 tant qu'elle fonctionne. Passer en v3 quand la
-version Mac sera disponible sur l'App Store, si le prix vous convient
-(décision à prendre à ce moment-là).
+## Réglages
 
-Sources :
-- v2 : [téléchargement](https://commandpost.fcp.cafe/commandpost-v2/download/),
-  [FAQ](https://commandpost.fcp.cafe/commandpost-v2/faq/),
-  [installation](https://commandpost.fcp.cafe/commandpost-v2/installation/),
-  [code source](https://github.com/CommandPost/CommandPost) et sa
-  [licence](https://github.com/CommandPost/CommandPost/blob/develop/LICENSE.md) ;
-- v3 : [achat](https://commandpost.fcp.cafe/commandpost-v3/buy/),
-  [configuration requise](https://commandpost.fcp.cafe/commandpost-v3/system-requirements/),
-  [surfaces de contrôle](https://commandpost.fcp.cafe/commandpost-v3/control-surfaces/),
-  [intégrations](https://commandpost.fcp.cafe/commandpost-v3/integrations/),
-  [assistant](https://commandpost.fcp.cafe/commandpost-v3/helper/).
-
-## Ce que fait la config, et ce qu'elle ne fait pas
-
-- Le cask Homebrew `commandpost` installe la **v2**.
-- Marker Toolbox est installée par `mas` (le compte `admin` doit être connecté à
-  l'App Store, voir [installation.md](installation.md#6-restaurer-et-finaliser)).
-- **Vos réglages CommandPost ne sont dans aucune config.** Ils sont dans :
+**Vos réglages CommandPost ne sont dans aucune config.** Ils sont dans :
 
   ```
   ~/Library/Application Support/CommandPost/
