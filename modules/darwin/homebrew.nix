@@ -58,6 +58,10 @@ in
       "commandpost"
       "downie"
 
+      # Accès distant, temporaire, pour dépanner : installe des services root.
+      # Retirer la ligne le désinstalle entièrement au rebuild suivant.
+      "teamviewer"
+
       # Cloud
       "nextcloud"
       "google-drive"
