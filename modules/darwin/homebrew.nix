@@ -37,8 +37,9 @@ in
       "cloudflare-warp"
       "the-unarchiver"
 
-      # Navigateur
+      # Navigateurs
       "brave-browser"
+      "tor-browser"
 
       # Communication
       "discord"
