@@ -175,6 +175,14 @@ appartient à `admin` et se pilote uniquement via la config.
 **Le pare-feu (✗ dans `verifier.sh`)** : relancez l'activation, puis vérifiez dans
 Réglages → Réseau → Coupe-feu.
 
+**Icônes manquantes ou barre de menus figée** : réinitialisez la disposition des
+icônes du centre de contrôle (macOS reprend ses réglages d'origine pour la barre
+de menus) :
+
+```sh
+defaults delete com.apple.controlcenter; killall ControlCenter
+```
+
 **Un lien `~/.config/...` absent** : le dépôt n'est pas dans `~/dotfiles`, ou
 l'activation a échoué avant home-manager. Regardez la fin de la sortie de
 `darwin-rebuild`.
