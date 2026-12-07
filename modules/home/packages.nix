@@ -12,6 +12,7 @@
       ripgrep
       fd
       zoxide
+      aria2
       stow # secours pour les machines sans Nix
 
       # Sécurité : `gitleaks git` avant de pousser un dépôt public

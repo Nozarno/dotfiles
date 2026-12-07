@@ -1,5 +1,8 @@
 # Paquets Nix propres à macOS. Les outils CLI partagés sont dans modules/home/packages.nix.
 { pkgs, ... }:
 {
-  environment.systemPackages = [ pkgs.anki-bin ];
+  environment.systemPackages = with pkgs; [
+    anki-bin
+    unstable.qbittorrent
+  ];
 }
