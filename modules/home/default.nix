@@ -26,4 +26,6 @@ in
 
   # Fichiers à la racine de ~ (rares).
   home.file.".zshenv".source = outOfStore "config/zsh/.zshenv";
+  # Config SSH partagée : clés fournies par l'agent Bitwarden. Hôtes privés : ~/.ssh/config.local.
+  home.file.".ssh/config".source = outOfStore "config/ssh/.ssh/config";
 }
