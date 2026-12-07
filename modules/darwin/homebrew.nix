@@ -62,10 +62,15 @@ in
       "nextcloud"
       "google-drive"
 
-      # Développement et IA
+      # Développement
       "zed"
-      "claude"
       "claude-code"
+
+      # Web : analyse de sites
+      "screaming-frog-seo-spider"
+
+      # IA
+      "claude"
       "superwhisper"
     ];
 
