@@ -85,8 +85,7 @@ La copie de travail doit être clonée dans `~/dotfiles`.
 - **un outil** : créer `config/<nom>/.config/<nom>/`, puis ajouter `"<nom>"` dans `modules/home/default.nix`.
 - **une machine NixOS** : créer `hosts/<nom>/default.nix` (importe `hardware-configuration.nix`, définit
   le boot et `system.stateVersion`), puis ajouter `nixosConfigurations.<nom>` dans `flake.nix`.
-- **une identité git pro** : créer `~/.config/git/work` (ignoré par git) avec une section `[user]`.
-  Elle s'applique aux dépôts situés dans `~/work/`.
+- **un autre compte git** (identité et clé SSH propres à un projet) : voir [docs/git.md](docs/git.md).
 
 ## Sécurité
 
