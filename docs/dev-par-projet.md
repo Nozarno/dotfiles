@@ -20,7 +20,8 @@ Avantages :
 | `ia` | ollama + client Python, modèles rangés dans le projet |
 | `video` | ffmpeg, MKVToolNix…, dossiers médias/cache/exports, script DaVinci |
 
-Ils sont dans `~/dotfiles/templates/`.
+Ils sont dans `~/dotfiles/templates/`. Pour écrire un projet sans modèle :
+[nix-a-la-main.md](nix-a-la-main.md).
 
 ### Serveurs MCP par projet
 

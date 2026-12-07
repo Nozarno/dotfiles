@@ -37,6 +37,7 @@ direnv allow
 
 Les outils sont chargés en entrant dans le dossier et retirés en sortant. Zed les détecte aussi.
 Guide avec exemples : [docs/dev-par-projet.md](docs/dev-par-projet.md).
+Faire un projet sans modèle, commandes Nix utiles : [docs/nix-a-la-main.md](docs/nix-a-la-main.md).
 
 Gestion des fenêtres en mosaïque (non installée, à essayer) : [docs/gestion-des-fenetres.md](docs/gestion-des-fenetres.md).
 
