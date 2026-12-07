@@ -1,0 +1,17 @@
+# Réglages du projet DaVinci Resolve, appliqués par la commande `davinci`.
+# Relancez `davinci` après chaque modification.
+
+# Nom du projet dans DaVinci. Par défaut : le nom du dossier.
+# nom = "Mon montage"
+
+# Importer automatiquement le contenu de medias/ dans le chutier.
+importer_medias = true
+
+# Clés de réglage du projet (API Project.SetSetting).
+# `davinci reglages` liste toutes les clés disponibles et leur valeur actuelle.
+# Résolution et cadence : à fixer AVANT de créer la première timeline.
+[reglages]
+timelineResolutionWidth = 1920
+timelineResolutionHeight = 1080
+timelineFrameRate = 25
+timelinePlaybackFrameRate = 25

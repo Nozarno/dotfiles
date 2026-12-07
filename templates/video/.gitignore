@@ -1,0 +1,7 @@
+.direnv/
+# Fichiers lourds : sauvegardez-les ailleurs (disque externe, Nextcloud).
+medias/*
+cache/*
+proxies/*
+exports/*
+!*/.gitkeep

@@ -146,6 +146,10 @@
           path = ./templates/ia;
           description = "IA locale avec Ollama, modèles rangés dans le projet";
         };
+        video = {
+          path = ./templates/video;
+          description = "Projet vidéo : ffmpeg, dossiers médias/cache/exports, DaVinci configuré par script";
+        };
       };
 
       # Apps Craft, aussi installables à la main : `nix run ~/dotfiles#wordcraft`.
