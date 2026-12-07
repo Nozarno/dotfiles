@@ -2,7 +2,7 @@
 { self, username, ... }:
 {
   imports = [
-    ./defaults.nix
+    ./reglages-systeme.nix
     ./keyboard.nix
     ./security.nix
     ./homebrew.nix

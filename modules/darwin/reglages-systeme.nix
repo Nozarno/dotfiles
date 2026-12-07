@@ -1,4 +1,4 @@
-# Préférences macOS (équivalent déclaratif de `defaults write`).
+# Réglages Système de macOS (Finder, Dock, saisie…), équivalent déclaratif de `defaults write`.
 # Le clavier est dans keyboard.nix.
 { ... }:
 {
