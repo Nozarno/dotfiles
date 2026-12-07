@@ -3,23 +3,26 @@
 { ... }:
 {
   system.defaults = {
+    # --- Finder ---
     finder = {
-      AppleShowAllFiles = true;
-      ShowPathbar = true;
-      FXPreferredViewStyle = "Nlsv"; # Nlsv liste, icnv icônes, clmv colonnes, Flwv galerie
+      AppleShowAllFiles = true; # affiche les fichiers cachés (ceux qui commencent par un point)
+      ShowPathbar = true; # barre du chemin en bas des fenêtres (Macintosh HD › Utilisateurs › …)
+      FXPreferredViewStyle = "Nlsv"; # vue par défaut : Nlsv liste, icnv icônes, clmv colonnes, Flwv galerie
     };
 
+    # --- Dock ---
     dock = {
-      autohide = true;
-      autohide-delay = 0.15;
-      autohide-time-modifier = 0.1;
-      orientation = "right";
-      tilesize = 48;
-      magnification = true;
-      largesize = 128;
-      show-recents = false;
-      mru-spaces = false;
-      appswitcher-all-displays = true;
+      autohide = true; # le Dock se cache et réapparaît quand la souris touche le bord
+      autohide-delay = 0.15; # délai (secondes) avant qu'il réapparaisse
+      autohide-time-modifier = 0.1; # durée (secondes) de l'animation d'apparition
+      orientation = "right"; # position à l'écran : "bottom", "left" ou "right"
+      tilesize = 48; # taille des icônes (pixels)
+      magnification = true; # les icônes grossissent au survol
+      largesize = 128; # taille des icônes grossies (pixels)
+      show-recents = false; # pas de section « apps récentes » dans le Dock
+      mru-spaces = false; # macOS ne réordonne pas les Bureaux selon leur utilisation
+      appswitcher-all-displays = true; # Cmd+Tab s'affiche sur tous les écrans
+      # Apps épinglées dans le Dock, dans cet ordre
       persistent-apps = [
         "/Applications/Brave Browser.app"
         "/System/Applications/Utilities/Terminal.app"
@@ -27,23 +30,27 @@
       ];
     };
 
+    # --- Réglages généraux (toutes les apps) ---
     NSGlobalDomain = {
-      AppleInterfaceStyleSwitchesAutomatically = true;
-      AppleShowAllExtensions = true;
-      AppleICUForce24HourTime = true;
-      AppleMeasurementUnits = "Centimeters";
-      AppleTemperatureUnit = "Celsius";
+      AppleInterfaceStyleSwitchesAutomatically = true; # thème clair le jour, sombre la nuit
+      AppleShowAllExtensions = true; # affiche toujours l'extension des fichiers (.pdf, .app…)
+      AppleICUForce24HourTime = true; # heure au format 24 h
+      AppleMeasurementUnits = "Centimeters"; # unités de mesure métriques
+      AppleTemperatureUnit = "Celsius"; # températures en degrés Celsius
 
-      NSAutomaticSpellingCorrectionEnabled = false;
-      NSAutomaticCapitalizationEnabled = false;
-      NSAutomaticPeriodSubstitutionEnabled = false;
-      NSDocumentSaveNewDocumentsToCloud = false;
+      # Saisie de texte : macOS ne modifie pas ce que vous tapez
+      NSAutomaticSpellingCorrectionEnabled = false; # pas de correction orthographique automatique
+      NSAutomaticCapitalizationEnabled = false; # pas de majuscule automatique en début de phrase
+      NSAutomaticPeriodSubstitutionEnabled = false; # deux espaces ne deviennent pas un point
+      NSDocumentSaveNewDocumentsToCloud = false; # « Enregistrer » propose le disque, pas iCloud
 
-      ApplePressAndHoldEnabled = false;
-      InitialKeyRepeat = 14;
-      KeyRepeat = 1;
+      # Répétition des touches (utile pour se déplacer vite dans un éditeur)
+      ApplePressAndHoldEnabled = false; # touche maintenue = répétition, pas le menu des accents
+      InitialKeyRepeat = 14; # délai avant que la répétition démarre (plus petit = plus rapide)
+      KeyRepeat = 1; # vitesse de répétition (plus petit = plus rapide)
     };
 
-    universalaccess.mouseDriverCursorSize = 2.0;
+    # --- Accessibilité ---
+    universalaccess.mouseDriverCursorSize = 2.0; # pointeur de la souris deux fois plus grand
   };
 }
