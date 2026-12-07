@@ -1,11 +1,7 @@
 # Préférences macOS (équivalent déclaratif de `defaults write`).
+# Le clavier est dans keyboard.nix.
 { ... }:
 {
-  system.keyboard = {
-    enableKeyMapping = true;
-    remapCapsLockToEscape = true;
-  };
-
   system.defaults = {
     finder = {
       AppleShowAllFiles = true;

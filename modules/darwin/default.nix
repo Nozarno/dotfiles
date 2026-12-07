@@ -3,6 +3,7 @@
 {
   imports = [
     ./defaults.nix
+    ./keyboard.nix
     ./security.nix
     ./homebrew.nix
     ./packages.nix
