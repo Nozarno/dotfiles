@@ -36,6 +36,14 @@ check "Compte courant ($USER) sans droits admin" sh -c '! id -Gn | grep -qw admi
 check "Compte $ADMIN présent et administrateur" sh -c "id -Gn $ADMIN | grep -qw admin"
 check "Homebrew appartient à $ADMIN" sh -c "[ \"\$(stat -f %Su /opt/homebrew)\" = $ADMIN ]"
 
+echo "Protection contre les modifications sans droits admin"
+check "Copie système /etc/nix-darwin présente" test -f /etc/nix-darwin/flake.nix
+check "/etc/nix-darwin appartient entièrement à root" sh -c '[ -d /etc/nix-darwin ] && [ -z "$(find /etc/nix-darwin ! -user root -print -quit)" ]'
+check "/etc/nix-darwin non modifiable par $USER" sh -c '[ -d /etc/nix-darwin ] && [ -z "$(find /etc/nix-darwin -perm -o+w -print -quit)" ] && [ ! -w /etc/nix-darwin/flake.nix ]'
+check "/opt/homebrew non modifiable par $USER" sh -c '[ ! -w /opt/homebrew ] && [ ! -w /opt/homebrew/bin ]'
+check "Seul root peut changer les sources de Nix (trusted-users)" sh -c '[ "$(nix config show trusted-users)" = root ]'
+check "Store Nix en lecture seule" sh -c '[ ! -w /nix/store ]'
+
 echo "Config Nix"
 check "nix-darwin actif" test -e /run/current-system/sw/bin/darwin-rebuild
 check "Dépôt dans ~/dotfiles" test -f "$HOME/dotfiles/flake.nix"

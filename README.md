@@ -52,6 +52,12 @@ Deux comptes séparent les droits :
 Le compte standard ne lance jamais `brew` ni `sudo` directement : il passe par
 `su admin -c "…"` (fait automatiquement par les scripts).
 
+**Deux copies du dépôt** : `~/dotfiles` (copie de travail, au compte standard) et
+`/etc/nix-darwin` (copie système, à root). Root n'applique que la copie système,
+qui ne reçoit que ce qui est poussé sur GitHub, après relecture. Un programme
+lancé sous le compte standard ne peut donc pas injecter de code exécuté en root.
+Détails : [docs/installation.md](docs/installation.md#au-quotidien).
+
 ## Installation
 
 Réinstallation complète d'un Mac, de la sauvegarde à la vérification :
@@ -62,13 +68,14 @@ Réinstallation complète d'un Mac, de la sauvegarde à la vérification :
 | `scripts/sauvegarde.sh` | avant de formater : image chiffrée des clés SSH/GPG et inventaire des apps |
 | `scripts/bootstrap.sh` | Mac neuf : Homebrew, Nix, clonage, première activation |
 | `scripts/verifier.sh` | après installation : contrôle sécurité, comptes et liens (ne modifie rien) |
-| `scripts/update.sh` | mise à jour des entrées du flake et rebuild |
+| `scripts/appliquer.sh` | applique la config depuis `/etc/nix-darwin`, après relecture des changements |
+| `scripts/update.sh` | met à jour les entrées du flake, pousse, puis applique |
 
-Le dépôt doit être cloné dans `~/dotfiles`.
+La copie de travail doit être clonée dans `~/dotfiles`.
 
 | Machine | Première fois | Ensuite |
 |---|---|---|
-| Mac | voir [docs/installation.md](docs/installation.md) | `scripts/update.sh` |
+| Mac | voir [docs/installation.md](docs/installation.md) | `/usr/bin/su admin -c "sudo /etc/nix-darwin/scripts/appliquer.sh"` |
 | NixOS | `sudo nixos-rebuild switch --flake ~/dotfiles#<nom>` | idem |
 | Linux + Nix | `nix run home-manager -- switch --flake ~/dotfiles#nozarno@<pc>` | `home-manager switch --flake …` |
 

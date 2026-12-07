@@ -46,8 +46,15 @@ fi
 # shellcheck disable=SC1091
 . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 
-echo "==> 5. Clonage du dépôt (appartient au compte standard)"
+echo "==> 5. Deux copies du dépôt"
+# Copie de travail : modifiable, sert aux fichiers de config/ (liés dans ~/.config).
 [[ -d "$DEST" ]] || git clone "$REPO" "$DEST"
+# Copie système : appartient à root, c'est la seule que root applique.
+as_admin "if [ ! -d /etc/nix-darwin ]; then
+  sudo git clone '$REPO' /etc/nix-darwin
+fi
+sudo chown -R root:wheel /etc/nix-darwin
+sudo chmod -R go-w /etc/nix-darwin"
 
 echo "==> 6. Fichiers que nix-darwin veut gérer lui-même"
 as_admin 'for f in /etc/zshenv /etc/zshrc /etc/bashrc /etc/nix/nix.conf; do
@@ -56,7 +63,7 @@ done'
 
 echo "==> 7. Première activation"
 as_admin "sudo /nix/var/nix/profiles/default/bin/nix --extra-experimental-features 'nix-command flakes' \
-  run nix-darwin -- switch --flake '$DEST#NozaBook'"
+  run nix-darwin -- switch --flake '/etc/nix-darwin#NozaBook'"
 
 cat <<'EOF'
 

@@ -1,22 +1,31 @@
 #!/usr/bin/env bash
-# Met à jour les entrées du flake puis reconstruit la machine courante.
-# Sur macOS, lancé depuis le compte standard : l'activation passe par le compte admin.
+# Met à jour les entrées du flake (nixpkgs, nix-darwin, home-manager…),
+# publie le nouveau flake.lock sur GitHub, puis l'applique.
+# À lancer depuis le compte standard.
 set -euo pipefail
 
-ADMIN="admin"
 FLAKE="$HOME/dotfiles"
-
 cd "$FLAKE"
+
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "Des modifications ne sont pas commitées dans $FLAKE : commitez-les d'abord." >&2
+  exit 1
+fi
+
 nix flake update
+
+if git diff --quiet flake.lock; then
+  echo "Déjà à jour."
+else
+  git commit -q -m "Mise à jour des entrées du flake" flake.lock
+  git push -q
+  echo "flake.lock mis à jour et poussé sur GitHub."
+fi
 
 case "$(uname -s)" in
   Darwin)
-    if id -Gn | grep -qw admin; then
-      sudo darwin-rebuild switch --flake "$FLAKE"
-    else
-      echo "Activation via le compte $ADMIN (mot de passe admin demandé)."
-      su "$ADMIN" -c "sudo darwin-rebuild switch --flake '$FLAKE'"
-    fi
+    echo "Application via le compte admin (mot de passe admin demandé)."
+    /usr/bin/su admin -c "sudo /etc/nix-darwin/scripts/appliquer.sh"
     ;;
   Linux)
     if [[ -e /etc/NIXOS ]]; then
@@ -26,5 +35,3 @@ case "$(uname -s)" in
     fi
     ;;
 esac
-
-echo "Pensez à commiter flake.lock."

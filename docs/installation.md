@@ -88,9 +88,10 @@ Le script :
 2. installe Rosetta 2 ;
 3. installe Homebrew **sous le compte `admin`** ;
 4. installe Nix ;
-5. clone le dépôt dans `~/dotfiles` ;
+5. clone le dépôt **deux fois** : `~/dotfiles`, votre copie de travail, et
+   `/etc/nix-darwin`, la copie système qui appartient à root (voir « Au quotidien ») ;
 6. met de côté les fichiers de `/etc` que nix-darwin remplace ;
-7. active la config.
+7. active la config depuis `/etc/nix-darwin`.
 
 Le mot de passe `admin` est demandé à plusieurs reprises : c'est normal, chaque
 étape privilégiée passe par `su admin`. L'étape 7 est la plus longue
@@ -127,10 +128,10 @@ git -C ~/dotfiles remote set-url origin git@github.com:Nozarno/dotfiles.git
 
 **Apps du Mac App Store** : connectez-vous en `admin`, ouvrez l'App Store et
 connectez votre Apple ID (les apps sont installées par ce compte). Revenez en
-`nozarno` et lancez :
+`nozarno` et réappliquez la config :
 
 ```sh
-~/dotfiles/scripts/update.sh
+/usr/bin/su admin -c "sudo /etc/nix-darwin/scripts/appliquer.sh"
 ```
 
 **Applications** : ouvrez chacune une première fois pour accorder les
@@ -153,11 +154,39 @@ app oubliée. Ajoutez-la à la config plutôt que de l'installer à la main.
 
 ## Au quotidien
 
+### Deux copies du dépôt
+
+| Copie | Appartient à | Rôle |
+|---|---|---|
+| `~/dotfiles` | `nozarno` | copie de travail : vous y modifiez, commitez et poussez |
+| `/etc/nix-darwin` | `root` | copie système : la seule que root applique, elle ne reçoit que ce qui est sur GitHub |
+
+**Pourquoi** : c'est root qui applique la config. Si root lisait `~/dotfiles`,
+n'importe quel programme lancé sous votre compte pourrait y glisser du code qui
+s'exécuterait ensuite en root. Avec la copie système, tout changement passe par
+un commit poussé sur GitHub, puis par votre relecture avant d'être appliqué.
+
+Les fichiers de `config/` (zsh, git, Zed…) restent liés à `~/dotfiles` : ils ne
+concernent que votre compte, et une modification est prise en compte tout de suite.
+
+### Modifier la config système
+
+1. Modifiez dans `~/dotfiles`, puis commitez et poussez.
+2. Appliquez :
+
+```sh
+/usr/bin/su admin -c "sudo /etc/nix-darwin/scripts/appliquer.sh"
+```
+
+Le script récupère GitHub, vous montre les changements, demande votre accord,
+puis active la config. Tapez le chemin complet de `su` (`/usr/bin/su`) : un
+programme malveillant ne peut pas le détourner pour capter le mot de passe admin.
+
 | Action | Commande |
 |---|---|
-| Appliquer une modification de la config | `su admin -c "sudo darwin-rebuild switch --flake ~nozarno/dotfiles"` |
-| Tout mettre à jour | `~/dotfiles/scripts/update.sh` |
-| Revenir à la version précédente | `su admin -c "sudo darwin-rebuild --rollback"` |
+| Appliquer la config | `/usr/bin/su admin -c "sudo /etc/nix-darwin/scripts/appliquer.sh"` |
+| Tout mettre à jour (nixpkgs, apps…) | `~/dotfiles/scripts/update.sh` : met à jour, pousse, puis applique |
+| Revenir à la version précédente | `/usr/bin/su admin -c "sudo darwin-rebuild --rollback"` |
 | Modifier un fichier de `config/` | rien à faire, c'est pris en compte directement |
 
 ## Dépannage
