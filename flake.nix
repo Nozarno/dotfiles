@@ -1,0 +1,118 @@
+{
+  description = "Dotfiles de nozarno : macOS (nix-darwin), NixOS et Linux (home-manager)";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+
+    nix-darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+    nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
+
+    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.inputs.nixpkgs.follows = "nixpkgs";
+  };
+
+  outputs =
+    inputs@{
+      self,
+      nixpkgs,
+      nixpkgs-unstable,
+      nix-darwin,
+      home-manager,
+      ...
+    }:
+    let
+      username = "nozarno";
+
+      # Rend disponible pkgs.unstable.<paquet> pour les versions récentes.
+      overlays = [
+        (final: _prev: {
+          unstable = import nixpkgs-unstable {
+            inherit (final.stdenv.hostPlatform) system;
+            config.allowUnfree = true;
+          };
+        })
+      ];
+
+      # Arguments disponibles dans tous les modules (système et home-manager).
+      specialArgs = { inherit self inputs username; };
+
+      # Home-manager intégré au système (macOS et NixOS).
+      homeManagerModule = {
+        home-manager.useGlobalPkgs = true;
+        home-manager.useUserPackages = true;
+        home-manager.extraSpecialArgs = specialArgs;
+        home-manager.users.${username} = import ./modules/home;
+      };
+
+      # --- Constructeurs, un par type de machine ---
+
+      mkDarwin =
+        { host, system }:
+        nix-darwin.lib.darwinSystem {
+          inherit specialArgs;
+          modules = [
+            {
+              nixpkgs.hostPlatform = system;
+              nixpkgs.overlays = overlays;
+            }
+            ./modules/common
+            ./modules/darwin
+            host
+            home-manager.darwinModules.home-manager
+            homeManagerModule
+          ];
+        };
+
+      mkNixos =
+        { host, system }:
+        nixpkgs.lib.nixosSystem {
+          inherit specialArgs;
+          modules = [
+            {
+              nixpkgs.hostPlatform = system;
+              nixpkgs.overlays = overlays;
+            }
+            ./modules/common
+            ./modules/nixos
+            host
+            home-manager.nixosModules.home-manager
+            homeManagerModule
+          ];
+        };
+
+      # Linux sans NixOS (Ubuntu, Arch…) : home-manager seul.
+      mkHome =
+        { system }:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = import nixpkgs {
+            inherit system overlays;
+            config.allowUnfree = true;
+          };
+          extraSpecialArgs = specialArgs;
+          modules = [
+            ./modules/home
+            {
+              home.username = username;
+              home.homeDirectory = "/home/${username}";
+            }
+          ];
+        };
+    in
+    {
+      # Le nom correspond au LocalHostName : `darwin-rebuild switch --flake .` suffit.
+      darwinConfigurations.NozaBook = mkDarwin {
+        host = ./hosts/nozabook.nix;
+        system = "aarch64-darwin";
+      };
+
+      # Exemple : nixosConfigurations.<nom> = mkNixos { host = ./hosts/<nom>; system = "x86_64-linux"; };
+      nixosConfigurations = { };
+
+      # Exemple : homeConfigurations."nozarno@<pc>" = mkHome { system = "x86_64-linux"; };
+      homeConfigurations = { };
+
+      formatter.aarch64-darwin = nixpkgs.legacyPackages.aarch64-darwin.nixfmt;
+      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
+    };
+}

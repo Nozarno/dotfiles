@@ -1,0 +1,29 @@
+# Config git partagée (dépôt public : pas d'email personnel ici).
+[user]
+	name = Nozarno
+	# Email masqué fourni par GitHub : votre vrai email n'apparaît pas dans les commits publics.
+	email = 97676780+Nozarno@users.noreply.github.com
+
+[init]
+	defaultBranch = main
+
+[pull]
+	rebase = true
+
+[url "git@github.com:"]
+	insteadOf = https://github.com/
+
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+
+# Identité professionnelle, uniquement dans ~/work/.
+# Le fichier work est ignoré par git : il reste sur la machine.
+[includeIf "gitdir:~/work/"]
+	path = ~/.config/git/work
+
+# Réglages propres à la machine (clé SSH…), ignorés par git. Optionnel.
+[include]
+	path = ~/.config/git/local

@@ -1,0 +1,6 @@
+# Ignoré dans tous les dépôts
+.DS_Store
+._*
+*~
+\#*\#
+.#*
