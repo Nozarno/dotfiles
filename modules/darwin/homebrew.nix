@@ -71,6 +71,7 @@ in
 
       # IA
       "claude"
+      "google-gemini"
       "superwhisper"
     ];
 
