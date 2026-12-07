@@ -50,22 +50,25 @@ Deux comptes séparent les droits :
 Le compte standard ne lance jamais `brew` ni `sudo` directement : il passe par
 `su admin -c "…"` (fait automatiquement par les scripts).
 
-À l'installation de macOS :
-1. Créer **`admin`** comme premier compte (administrateur) et activer **FileVault**.
-2. Depuis `admin`, dans Réglages → Utilisateurs, créer **`nozarno`** en compte **standard**.
-3. Se connecter en `nozarno`, télécharger et lancer `scripts/bootstrap.sh`.
-
 ## Installation
+
+Réinstallation complète d'un Mac, de la sauvegarde à la vérification :
+**[docs/installation.md](docs/installation.md)**.
+
+| Script | Rôle |
+|---|---|
+| `scripts/sauvegarde.sh` | avant de formater : image chiffrée des clés SSH/GPG et inventaire des apps |
+| `scripts/bootstrap.sh` | Mac neuf : Homebrew, Nix, clonage, première activation |
+| `scripts/verifier.sh` | après installation : contrôle sécurité, comptes et liens (ne modifie rien) |
+| `scripts/update.sh` | mise à jour des entrées du flake et rebuild |
 
 Le dépôt doit être cloné dans `~/dotfiles`.
 
 | Machine | Première fois | Ensuite |
 |---|---|---|
-| Mac | `bash scripts/bootstrap.sh` (compte standard) | `scripts/update.sh`, ou `su admin -c "sudo darwin-rebuild switch --flake ~nozarno/dotfiles"` |
+| Mac | voir [docs/installation.md](docs/installation.md) | `scripts/update.sh` |
 | NixOS | `sudo nixos-rebuild switch --flake ~/dotfiles#<nom>` | idem |
 | Linux + Nix | `nix run home-manager -- switch --flake ~/dotfiles#nozarno@<pc>` | `home-manager switch --flake …` |
-
-Mise à jour de toutes les entrées : `scripts/update.sh`.
 
 ## Ajouter…
 

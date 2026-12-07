@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Installation sur un Mac fraîchement formaté.
 #
-# Prérequis (voir README) :
+# Procédure complète : docs/installation.md
+#
+# Prérequis :
 #   - compte "admin" créé à l'installation de macOS, FileVault activé
 #   - compte standard "nozarno" créé depuis le compte admin
 #
@@ -58,9 +60,7 @@ as_admin "sudo /nix/var/nix/profiles/default/bin/nix --extra-experimental-featur
 
 cat <<'EOF'
 
-Terminé. Ouvrez un nouveau terminal, puis :
-  - créez ~/.ssh/config pour votre clé GitHub
-  - basculez le dépôt en SSH : git -C ~/dotfiles remote set-url origin git@github.com:Nozarno/dotfiles.git
-  - connectez le compte admin à l'App Store, puis relancez scripts/update.sh pour les apps mas
-  - vérifiez FileVault : fdesetup status
+Terminé. Ouvrez un nouveau terminal, puis suivez l'étape 6 de
+docs/installation.md (restauration des clés, SSH, App Store) et lancez :
+  ~/dotfiles/scripts/verifier.sh
 EOF

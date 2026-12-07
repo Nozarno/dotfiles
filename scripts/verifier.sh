@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Vérifie l'état de sécurité et de la config après installation.
+# À lancer depuis le compte standard. Ne modifie rien.
+set -uo pipefail
+
+ADMIN="admin"
+ok=0
+ko=0
+
+check() {
+  local label="$1"
+  shift
+  if "$@" >/dev/null 2>&1; then
+    printf '  \033[32m✓\033[0m %s\n' "$label"
+    ok=$((ok + 1))
+  else
+    printf '  \033[31m✗\033[0m %s\n' "$label"
+    ko=$((ko + 1))
+  fi
+}
+
+fw=/usr/libexec/ApplicationFirewall/socketfilterfw
+
+echo "Sécurité macOS"
+check "FileVault activé" sh -c 'fdesetup status | grep -q "is On"'
+check "SIP activé" sh -c 'csrutil status | grep -q enabled'
+check "Gatekeeper activé" sh -c 'spctl --status | grep -q "assessments enabled"'
+check "Pare-feu activé" sh -c "$fw --getglobalstate | grep -q enabled"
+check "Pare-feu en mode furtif" sh -c "$fw --getstealthmode | grep -qi 'is on'"
+check "Pas de serveur SSH à l'écoute" sh -c '! nc -z -G 1 127.0.0.1 22'
+check "sudo par Touch ID configuré" grep -q pam_tid /etc/pam.d/sudo_local
+
+echo "Comptes"
+check "Compte courant ($USER) sans droits admin" sh -c '! id -Gn | grep -qw admin'
+check "Compte $ADMIN présent et administrateur" sh -c "id -Gn $ADMIN | grep -qw admin"
+check "Homebrew appartient à $ADMIN" sh -c "[ \"\$(stat -f %Su /opt/homebrew)\" = $ADMIN ]"
+
+echo "Config Nix"
+check "nix-darwin actif" test -e /run/current-system/sw/bin/darwin-rebuild
+check "Dépôt dans ~/dotfiles" test -f "$HOME/dotfiles/flake.nix"
+check "~/.zshenv lié au dépôt" sh -c "readlink -f '$HOME/.zshenv' | grep -q '^$HOME/dotfiles/'"
+check "~/.config/zsh lié au dépôt" sh -c "readlink -f '$HOME/.config/zsh' | grep -q '^$HOME/dotfiles/'"
+check "zsh est le shell de connexion" sh -c 'dscl . -read ~ UserShell | grep -q zsh'
+check "direnv disponible" command -v direnv
+check "Dépôt dotfiles sans fuite (gitleaks)" sh -c "cd ~/dotfiles && gitleaks git --no-banner"
+
+echo
+echo "$ok réussis, $ko échoués."
+[[ $ko -eq 0 ]]

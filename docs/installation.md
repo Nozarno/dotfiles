@@ -1,0 +1,180 @@
+# Réinstaller le Mac
+
+Procédure complète, de l'ancien système à un poste configuré et vérifié.
+Comptez environ 2 heures, dont une grande partie de téléchargements.
+
+| Étape | Où | Script |
+|---|---|---|
+| 1. Préparer | ancien système | `scripts/sauvegarde.sh` |
+| 2. Effacer le Mac | ancien système | — |
+| 3. Installer macOS | assistant de configuration | — |
+| 4. Créer le compte standard | compte `admin` | — |
+| 5. Installer la config | compte `nozarno` | `scripts/bootstrap.sh` |
+| 6. Restaurer et finaliser | compte `nozarno` | — |
+| 7. Vérifier | compte `nozarno` | `scripts/verifier.sh` |
+
+---
+
+## 1. Préparer (sur l'ancien système)
+
+**Le dépôt est à jour sur GitHub**
+
+```sh
+git -C ~/dotfiles status     # rien en attente
+git -C ~/dotfiles push
+```
+
+**Sauvegarde chiffrée** sur un disque externe :
+
+```sh
+~/dotfiles/scripts/sauvegarde.sh /Volumes/<disque>
+```
+
+Le script copie `~/.ssh`, `~/.gnupg` et les réglages git locaux dans une image
+chiffrée, avec un inventaire des apps installées. Notez son mot de passe dans
+Bitwarden, puis **ouvrez l'image pour vérifier** qu'elle contient bien vos clés.
+
+**À avoir sous la main** (dans Bitwarden ou sur papier) :
+- mot de passe Bitwarden et codes de secours de la double authentification ;
+- identifiants de l'Apple ID ;
+- licences : DaVinci Resolve Studio, Affinity, etc. ;
+- mot de passe Wi-Fi.
+
+**Données hors du dépôt** : copiez ou synchronisez (Nextcloud) vos documents.
+Tout ce qui est sur le disque sera effacé.
+
+## 2. Effacer le Mac
+
+1. Réglages → [votre nom] → **se déconnecter de l'Apple ID**. Cela désactive
+   « Localiser » et le verrouillage d'activation.
+2. Réglages → Général → Transférer ou réinitialiser → **Effacer contenu et réglages**.
+
+Le Mac redémarre sur l'assistant de configuration.
+
+## 3. Installer macOS (assistant de configuration)
+
+- **Pas de transfert de données** depuis un autre Mac ou une sauvegarde.
+- **Apple ID : passer** pour l'instant. Il sera ajouté au compte standard.
+- **Premier compte** : nom complet `Admin`, nom de compte **`admin`**,
+  mot de passe long, différent de celui du compte de tous les jours.
+- **FileVault : activer**. Conservez la clé de secours dans Bitwarden, pas sur iCloud.
+- Localisation, Siri, analyses : refuser ce qui n'est pas utile.
+
+## 4. Créer le compte standard (depuis `admin`)
+
+Réglages → Utilisateurs et groupes → **Ajouter un utilisateur** :
+- type : **Standard** ;
+- nom complet : votre nom, nom de compte : **`nozarno`**.
+
+Réglages → Touch ID et code : enregistrez une empreinte pour `admin`. sudo
+l'acceptera à la place du mot de passe.
+
+Déconnectez-vous de `admin`.
+
+## 5. Installer la config (depuis `nozarno`)
+
+Connectez-vous en `nozarno`. Ajoutez votre Apple ID ici (iCloud, Localiser).
+
+Dans Terminal :
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/Nozarno/dotfiles/main/scripts/bootstrap.sh
+less bootstrap.sh        # lisez-le avant de l'exécuter
+bash bootstrap.sh
+```
+
+Le script :
+1. installe les outils Xcode (une fenêtre s'ouvre) ;
+2. installe Rosetta 2 ;
+3. installe Homebrew **sous le compte `admin`** ;
+4. installe Nix ;
+5. clone le dépôt dans `~/dotfiles` ;
+6. met de côté les fichiers de `/etc` que nix-darwin remplace ;
+7. active la config.
+
+Le mot de passe `admin` est demandé à plusieurs reprises : c'est normal, chaque
+étape privilégiée passe par `su admin`. L'étape 7 est la plus longue
+(téléchargement des paquets et des apps).
+
+Ouvrez ensuite **un nouveau terminal** pour charger le nouveau shell.
+
+## 6. Restaurer et finaliser
+
+**Clés SSH et GPG** : ouvrez l'image de sauvegarde, puis :
+
+```sh
+cp -Rp "/Volumes/Sauvegarde/home/.ssh" ~/
+chmod 700 ~/.ssh && chmod 600 ~/.ssh/*
+cp -Rp "/Volumes/Sauvegarde/home/.gnupg" ~/ 2>/dev/null && chmod 700 ~/.gnupg
+cp -p /Volumes/Sauvegarde/home/.config/git/{work,local} ~/.config/git/ 2>/dev/null
+```
+
+**Accès GitHub en SSH** : créez `~/.ssh/config` :
+
+```
+Host github.com
+  User git
+  IdentityFile ~/.ssh/<votre-clé>
+  IdentitiesOnly yes
+```
+
+Puis :
+
+```sh
+ssh -T git@github.com        # « Hi Nozarno! »
+git -C ~/dotfiles remote set-url origin git@github.com:Nozarno/dotfiles.git
+```
+
+**Apps du Mac App Store** : connectez-vous en `admin`, ouvrez l'App Store et
+connectez votre Apple ID (les apps sont installées par ce compte). Revenez en
+`nozarno` et lancez :
+
+```sh
+~/dotfiles/scripts/update.sh
+```
+
+**Applications** : ouvrez chacune une première fois pour accorder les
+autorisations et saisir les licences. macOS demande l'accord du pare-feu pour
+les apps qui reçoivent des connexions : refusez par défaut.
+
+## 7. Vérifier
+
+```sh
+~/dotfiles/scripts/verifier.sh
+```
+
+Tout doit être ✓ : FileVault, pare-feu, compte sans droits admin, Homebrew
+appartenant à `admin`, liens vers le dépôt, etc. Pour un ✗, voir ci-dessous.
+
+Comparez enfin avec `inventaire.txt` dans l'image de sauvegarde pour repérer une
+app oubliée. Ajoutez-la à la config plutôt que de l'installer à la main.
+
+---
+
+## Au quotidien
+
+| Action | Commande |
+|---|---|
+| Appliquer une modification de la config | `su admin -c "sudo darwin-rebuild switch --flake ~nozarno/dotfiles"` |
+| Tout mettre à jour | `~/dotfiles/scripts/update.sh` |
+| Revenir à la version précédente | `su admin -c "sudo darwin-rebuild --rollback"` |
+| Modifier un fichier de `config/` | rien à faire, c'est pris en compte directement |
+
+## Dépannage
+
+**« Unexpected files in /etc »** pendant l'activation : un fichier de `/etc`
+n'a pas été mis de côté. Le message indique lequel. Renommez-le :
+
+```sh
+su admin -c "sudo mv /etc/<fichier> /etc/<fichier>.before-nix-darwin"
+```
+
+**`brew` : « Permission denied »** : vous l'avez lancé depuis `nozarno`. Homebrew
+appartient à `admin` et se pilote uniquement via la config.
+
+**Le pare-feu (✗ dans `verifier.sh`)** : relancez l'activation, puis vérifiez dans
+Réglages → Réseau → Coupe-feu.
+
+**Un lien `~/.config/...` absent** : le dépôt n'est pas dans `~/dotfiles`, ou
+l'activation a échoué avant home-manager. Regardez la fin de la sortie de
+`darwin-rebuild`.

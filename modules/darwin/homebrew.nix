@@ -33,7 +33,7 @@ in
     casks = [
       # Système
       "alt-tab"
-      "logi-options+"
+      "mac-mouse-fix" # gestes et boutons de la MX Master 3, à la place de Logi Options+
       "cloudflare-warp"
 
       # Navigateur
@@ -42,7 +42,7 @@ in
       # Communication
       "discord"
       "signal"
-      "nextcloud-talk"
+      #"nextcloud-talk"
 
       # Productivité
       "anytype"
@@ -61,6 +61,7 @@ in
 
       # Cloud
       "nextcloud"
+      "google-drive"
 
       # Développement et IA
       "zed"
