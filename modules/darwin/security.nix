@@ -44,6 +44,11 @@
 
     # Pas de publicité ciblée Apple.
     CustomUserPreferences."com.apple.AdLib".allowApplePersonalizedAdvertising = false;
+
+    # Récepteur AirPlay coupé : il écoute sur le réseau (ports 5000 et 7000).
+    # AirDrop (envoi de fichiers depuis l'iPhone) n'est pas concerné.
+    # La faute de frappe « Reciever » est celle d'Apple.
+    CustomUserPreferences."com.apple.controlcenter".AirplayRecieverEnabled = false;
   };
 
   # Homebrew n'envoie pas de statistiques d'usage.

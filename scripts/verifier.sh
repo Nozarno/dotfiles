@@ -28,6 +28,7 @@ check "Gatekeeper activé" sh -c 'spctl --status | grep -q "assessments enabled"
 check "Pare-feu activé" sh -c "$fw --getglobalstate | grep -q enabled"
 check "Pare-feu en mode furtif" sh -c "$fw --getstealthmode | grep -qi 'is on'"
 check "Pas de serveur SSH à l'écoute" sh -c '! nc -z -G 1 127.0.0.1 22'
+check "Récepteur AirPlay coupé" sh -c '! nc -z -G 1 127.0.0.1 7000'
 check "sudo par Touch ID configuré" grep -q pam_tid /etc/pam.d/sudo_local
 
 echo "Comptes"
