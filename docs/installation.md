@@ -110,30 +110,41 @@ Ouvrez ensuite **un nouveau terminal** pour charger le nouveau shell.
 
 ## 6. Restaurer et finaliser
 
-**Clés SSH et GPG** : ouvrez l'image de sauvegarde, puis :
+**Clés SSH : Bitwarden.** Les clés ne se copient plus : l'agent SSH de
+Bitwarden les fournit. `~/.ssh/config` est déjà lié au dépôt
+(`config/ssh/.ssh/config`) et pointe vers cet agent.
 
-```sh
-cp -Rp "/Volumes/Sauvegarde/home/.ssh" ~/
-chmod 700 ~/.ssh && chmod 600 ~/.ssh/*
-cp -Rp "/Volumes/Sauvegarde/home/.gnupg" ~/ 2>/dev/null && chmod 700 ~/.gnupg
-cp -p /Volumes/Sauvegarde/home/.config/git/{work,local} ~/.config/git/ 2>/dev/null
-```
-
-**Accès GitHub en SSH** : créez `~/.ssh/config` :
-
-```
-Host github.com
-  User git
-  IdentityFile ~/.ssh/<votre-clé>
-  IdentitiesOnly yes
-```
-
-Puis :
+1. Ouvrez Bitwarden (installé depuis l'App Store), connectez-vous.
+2. Réglages → **Activer l'agent SSH**.
+3. Testez, et acceptez la demande d'autorisation de Bitwarden :
 
 ```sh
 ssh -T git@github.com        # « Hi Nozarno! »
 git -C ~/dotfiles remote set-url origin git@github.com:Nozarno/dotfiles.git
 ```
+
+**Hôtes privés** (serveurs, alias GitHub pro…) : dans `~/.ssh/config.local`,
+hors dépôt. Pour imposer une clé précise à un hôte, déposez sa clé **publique**
+(`.pub`, exportée depuis Bitwarden) dans `~/.ssh` :
+
+```
+Host github-pro
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/github-pro.pub
+  IdentitiesOnly yes
+```
+
+**GPG et réglages git locaux**, s'ils existent : depuis l'image de sauvegarde.
+
+```sh
+cp -Rp "/Volumes/Sauvegarde/home/.gnupg" ~/ 2>/dev/null && chmod 700 ~/.gnupg
+cp -p /Volumes/Sauvegarde/home/.config/git/{work,local} ~/.config/git/ 2>/dev/null
+```
+
+Les clés encore présentes dans l'ancien `~/.ssh` (serveurs…) : importez-les
+dans Bitwarden **avant** de formater. La sauvegarde `ssh` devient alors
+inutile : `sauvegarde.sh --sans ssh`.
 
 **Apps du Mac App Store** : connectez-vous en `admin`, ouvrez l'App Store et
 connectez votre Apple ID (les apps sont installées par ce compte). Revenez en
