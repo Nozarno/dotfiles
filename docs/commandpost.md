@@ -35,12 +35,8 @@ Documentation : [commandpost.fcp.cafe](https://commandpost.fcp.cafe/commandpost-
 
 ### Sauvegarder avant le formatage
 
-Quittez CommandPost, puis copiez le dossier sur le disque externe (ou dans
-l'image chiffrée de `scripts/sauvegarde.sh`, une fois ouverte) :
-
-```sh
-cp -Rp ~/Library/Application\ Support/CommandPost /Volumes/<disque>/
-```
+`scripts/sauvegarde.sh` inclut ce dossier par défaut (élément `commandpost`).
+Quittez CommandPost avant : le script refuse de tourner s'il est ouvert.
 
 ### Restaurer après la réinstallation
 
@@ -48,11 +44,8 @@ Avant le premier lancement de CommandPost :
 
 ```sh
 mkdir -p ~/Library/Application\ Support
-cp -Rp /Volumes/<disque>/CommandPost ~/Library/Application\ Support/
+cp -Rp "/Volumes/Sauvegarde/home/Library/Application Support/CommandPost" ~/Library/Application\ Support/
 ```
-
-À faire plus tard : ajouter ce dossier à `scripts/sauvegarde.sh` pour ne plus
-y penser.
 
 ## Mise en route après la réinstallation
 

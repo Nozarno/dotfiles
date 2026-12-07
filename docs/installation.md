@@ -30,9 +30,18 @@ git -C ~/dotfiles push
 ~/dotfiles/scripts/sauvegarde.sh /Volumes/<disque>
 ```
 
-Le script copie `~/.ssh`, `~/.gnupg` et les réglages git locaux dans une image
-chiffrée, avec un inventaire des apps installées. Notez son mot de passe dans
-Bitwarden, puis **ouvrez l'image pour vérifier** qu'elle contient bien vos clés.
+Le script copie dans une image chiffrée les clés SSH et GPG, les réglages git
+locaux, les réglages de CommandPost et un inventaire des apps installées.
+Chaque élément s'active ou se désactive :
+
+```sh
+~/dotfiles/scripts/sauvegarde.sh --liste                       # ce qui sera sauvegardé
+~/dotfiles/scripts/sauvegarde.sh --avec obs /Volumes/<disque>  # ajoute les scènes OBS
+```
+
+Pour changer les choix par défaut, modifiez `oui`/`non` en tête du script.
+Notez le mot de passe de l'image dans Bitwarden, puis **ouvrez l'image pour
+vérifier** qu'elle contient bien vos clés.
 
 **À avoir sous la main** (dans Bitwarden ou sur papier) :
 - mot de passe Bitwarden et codes de secours de la double authentification ;
