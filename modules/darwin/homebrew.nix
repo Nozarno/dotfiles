@@ -33,9 +33,12 @@ let
       builtins.mapAttrs (nom: id: ''
         if ! grep -q "^ *${toString id} " <<<"$deja"; then
           echo "App Store : installation de ${nom}"
-          ${mas} install ${toString id} >/dev/null 2>&1 \
-            || ${mas} get ${toString id} >/dev/null 2>&1 \
-            || echo "  ⚠️  ${nom} non installée : connectez-vous à l'App Store (compte ${username}), puis réappliquez." >&2
+          if ! sortie="$(${mas} install ${toString id} 2>&1)" \
+            && ! sortie="$(${mas} get ${toString id} 2>&1)"; then
+            echo "  ⚠️  ${nom} non installée. Message de mas :" >&2
+            echo "$sortie" | tail -n 3 | sed 's/^/      /' >&2
+            echo "      Vérifiez la connexion à l'App Store (compte ${username}), ou installez-la une fois depuis l'App Store." >&2
+          fi
         fi
       '') appStore
     )
