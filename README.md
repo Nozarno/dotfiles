@@ -55,8 +55,9 @@ Le compte standard ne lance jamais `brew` ni `sudo` directement : il passe par
 `su admin -c "…"` (fait automatiquement par les scripts).
 
 **Commits signés** : `~/dotfiles` appartient au compte standard. Root n'applique
-que sa propre copie (`/etc/nix-darwin`), dans laquelle il importe uniquement les
-commits signés par votre clé (agent SSH de Bitwarden), après relecture. Un
+que sa propre copie (`/etc/nix-darwin`), dans laquelle il importe vos commits
+seulement si le dernier est signé par votre clé (agent SSH de Bitwarden), après
+relecture. Un
 programme lancé sous le compte standard ne peut donc pas injecter de code
 exécuté en root. Pas besoin de passer par GitHub ni d'ouvrir de session admin.
 Mise en place : [securite/LISEZMOI.md](securite/LISEZMOI.md).

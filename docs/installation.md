@@ -205,8 +205,8 @@ app oubliée. Ajoutez-la à la config plutôt que de l'installer à la main.
 **Pourquoi** : c'est root qui applique la config. Si root appliquait
 `~/dotfiles` tel quel, n'importe quel programme lancé sous votre compte
 pourrait y glisser du code qui s'exécuterait ensuite en root. Root n'accepte
-donc que des commits signés par votre clé (Bitwarden demande votre accord à
-chaque signature), et vous montre les changements avant de les appliquer.
+donc que si le dernier commit est signé par votre clé (Bitwarden demande votre
+accord à chaque signature), et vous montre les changements avant de les appliquer.
 GitHub ne sert plus qu'à sauvegarder le dépôt.
 
 Les fichiers de `config/` (zsh, git, Zed…) restent liés à `~/dotfiles` : ils ne
@@ -229,6 +229,11 @@ d'utiliser `sudo` directement, c'est voulu. N'écrivez pas `~` dans une
 commande `su admin` : il y désigne le dossier d'`admin`.
 
 3. Poussez sur GitHub quand vous voulez (sauvegarde).
+
+**Après une PR fusionnée sur GitHub** : `git -C ~/dotfiles pull`, relisez, puis
+`git -C ~/dotfiles commit --allow-empty -m "Relu : PR n"` (signé) avant
+d'appliquer. Les commits de GitHub ne sont pas signés par votre clé : ce commit
+vaut validation.
 
 | Action | Commande |
 |---|---|
@@ -264,10 +269,11 @@ defaults delete com.apple.controlcenter; killall ControlCenter
 l'Accès complet au disque (voir étape 5). Activez-le, rouvrez le terminal,
 puis réappliquez.
 
-**« Commit non signé par votre clé »** : un commit de `~/dotfiles` n'est pas
-signé (Bitwarden fermé au moment du commit, ou terminal ouvert avant
-Bitwarden). Si c'est bien le vôtre, re-signez-le :
-`git commit --amend --no-edit -S` (dernier commit). Sinon, quelque chose a
+**« Le dernier commit n'est pas signé par votre clé »** : soit il vient de
+GitHub (PR fusionnée puis `git pull`), soit Bitwarden était fermé au moment du
+commit (ou le terminal ouvert avant Bitwarden). Si vous avez relu ces
+changements, validez-les par un commit signé, puis réappliquez :
+`git -C ~/dotfiles commit --allow-empty -m "Relu"`. Sinon, quelque chose a
 modifié votre dépôt : inspectez-le avant tout.
 
 **Un lien `~/.config/...` absent** : le dépôt n'est pas dans `~/dotfiles`, ou
