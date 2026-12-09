@@ -53,6 +53,10 @@
       homeManagerModule = {
         home-manager.useGlobalPkgs = true;
         home-manager.useUserPackages = true;
+        # Un vrai fichier ou dossier déjà présent à la place d'un lien (ex. ~/.config/zed
+        # créé par l'app avant la première activation) est renommé en
+        # <nom>.avant-home-manager au lieu de bloquer l'activation.
+        home-manager.backupFileExtension = "avant-home-manager";
         home-manager.extraSpecialArgs = specialArgs;
         home-manager.users.${username} = import ./modules/home;
       };
