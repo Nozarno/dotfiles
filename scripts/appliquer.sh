@@ -40,7 +40,8 @@ if [[ $EUID -ne 0 ]]; then
   echo "À lancer avec sudo depuis le compte admin (voir l'en-tête du script)." >&2
   exit 1
 fi
-if [[ "$(cd "$(dirname "$0")/.." && pwd -P)" != "$REPO" ]]; then
+# pwd -P des deux côtés : sur macOS, /etc est un lien vers /private/etc.
+if [[ "$(cd "$(dirname "$0")/.." && pwd -P)" != "$(cd "$REPO" && pwd -P)" ]]; then
   echo "Ce script ne s'exécute que depuis $REPO, jamais depuis ~/dotfiles." >&2
   exit 1
 fi
