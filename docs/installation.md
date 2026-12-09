@@ -116,22 +116,24 @@ Ouvrez ensuite **un nouveau terminal** pour charger le nouveau shell.
 
 Tout se fait depuis `nozarno` : pas besoin d'ouvrir de session `admin`.
 
-**1. Apps du Mac App Store**, depuis votre compte, dans cet ordre (Bitwarden
-n'est accessible qu'une fois l'agent Cloudflare connecté) :
+**1. Apps du Mac App Store** : elles sont dans la config
+(`modules/darwin/homebrew.nix`, liste `appStore`) et s'installent sous votre
+compte, avec votre identifiant Apple. Pendant l'étape 5, elles ont échoué si
+vous n'étiez pas encore connecté à l'App Store : c'est normal, l'activation
+continue.
+
+1. Ouvrez l'App Store et connectez-vous (depuis `nozarno`).
+2. Réappliquez la config : les apps manquantes s'installent.
 
 ```sh
-mas install 6443476492   # Cloudflare One Agent : à connecter tout de suite
-mas install 1352778147   # Bitwarden
-mas install 6446810965   # Marker Toolbox (requis par CommandPost)
-mas install 905953485    # NordVPN
-mas install 904280696    # Things 3
-mas install 310633997    # WhatsApp
+/usr/bin/su admin -c "sudo -H /etc/nix-darwin/scripts/appliquer.sh"
 ```
 
-Connectez-vous d'abord à l'App Store (app App Store → Se connecter). Si `mas`
-échoue (« Failed to find pkg »), installez l'app depuis l'App Store
-directement. Ces apps ne sont pas gérées par la config : `mas` tournait sous
-`admin`, ce qui imposait d'y ouvrir une session.
+3. Connectez **Cloudflare One Agent** en premier : Bitwarden n'est accessible
+   qu'à travers lui.
+
+Si une app reste en échec, installez-la une fois depuis l'App Store
+directement ; elle sera ensuite reconnue.
 
 **2. Clés SSH : Bitwarden.** Les clés ne se copient plus : l'agent SSH de
 Bitwarden les fournit. `~/.ssh/config` est un lien vers le dépôt

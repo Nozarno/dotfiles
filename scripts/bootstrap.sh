@@ -79,7 +79,7 @@ as_admin "sudo -H /nix/var/nix/profiles/default/bin/nix --extra-experimental-fea
 cat <<'EOF'
 
 Terminé. Ouvrez un nouveau terminal, puis suivez l'étape 6 de
-docs/installation.md (agent Cloudflare, Bitwarden, SSH, apps de l'App Store,
-clé de signature) et lancez :
+docs/installation.md (connexion à l'App Store, agent Cloudflare, Bitwarden,
+SSH, clé de signature) et lancez :
   ~/dotfiles/scripts/verifier.sh
 EOF
