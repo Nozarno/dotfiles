@@ -3,6 +3,7 @@
 {
   environment.systemPackages = with pkgs; [
     anki-bin
+    mas # apps du Mac App Store, lancé depuis le compte standard (docs/installation.md)
     unstable.qbittorrent
 
     # Suite Craft du quotidien, à la place d'Office (voir pkgs/craft).

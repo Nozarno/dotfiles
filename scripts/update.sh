@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Met à jour les entrées du flake (nixpkgs, nix-darwin, home-manager…),
-# publie le nouveau flake.lock sur GitHub, puis l'applique.
+# commite le nouveau flake.lock (signé, Bitwarden demande votre accord),
+# l'applique, puis le pousse sur GitHub pour la sauvegarde.
 # À lancer depuis le compte standard.
 set -euo pipefail
 
@@ -24,14 +25,13 @@ if git diff --quiet flake.lock pkgs/craft/sources.json; then
   echo "Déjà à jour."
 else
   git commit -q -m "Mise à jour des entrées du flake et des apps Craft" flake.lock pkgs/craft/sources.json
-  git push -q
-  echo "flake.lock mis à jour et poussé sur GitHub."
+  echo "flake.lock mis à jour et commité."
 fi
 
 case "$(uname -s)" in
   Darwin)
     echo "Application via le compte admin (mot de passe admin demandé)."
-    /usr/bin/su admin -c "sudo /etc/nix-darwin/scripts/appliquer.sh"
+    /usr/bin/su admin -c "sudo -H /etc/nix-darwin/scripts/appliquer.sh"
     ;;
   Linux)
     if [[ -e /etc/NIXOS ]]; then
@@ -41,3 +41,6 @@ case "$(uname -s)" in
     fi
     ;;
 esac
+
+# Sauvegarde sur GitHub : facultative, l'application ne dépend plus de GitHub.
+git push -q 2>/dev/null || echo "Push vers GitHub impossible : à refaire plus tard (git push)." >&2

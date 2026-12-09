@@ -24,6 +24,11 @@
 [includeIf "gitdir:~/work/"]
 	path = ~/.config/git/work
 
+# Commits signés dans ~/dotfiles : root n'applique que des commits signés par
+# votre clé (scripts/appliquer.sh). Voir securite/LISEZMOI.md.
+[includeIf "gitdir:~/dotfiles/"]
+	path = ~/.config/git/signature
+
 # Réglages propres à la machine (clé SSH…), ignorés par git. Optionnel.
 [include]
 	path = ~/.config/git/local

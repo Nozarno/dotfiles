@@ -5,6 +5,10 @@
 # Homebrew appartient au compte admin : lui seul peut installer dans /Applications
 # et lancer les installateurs .pkg qui demandent sudo. Le compte standard utilise
 # les apps mais ne lance jamais `brew` lui-même.
+#
+# Apps du Mac App Store : plus gérées ici. `mas` tournait sous le compte admin, ce
+# qui obligeait à ouvrir une session admin pour s'y connecter à l'App Store. Elles
+# s'installent depuis le compte standard : liste dans docs/installation.md, étape 6.
 { adminUser, ... }:
 {
   homebrew = {
@@ -28,13 +32,10 @@
       }
     ];
 
-    brews = [ "mas" ];
-
     casks = [
       # Système
       "alt-tab"
       "mac-mouse-fix" # gestes et boutons de la MX Master 3, à la place de Logi Options+
-      "cloudflare-warp"
       "the-unarchiver"
 
       # Navigateurs
@@ -57,7 +58,7 @@
       "affinity"
       "vlc"
       "nozarno/tap/davinci-resolve-studio"
-      "commandpost" # Speed Editor ; dépend de Marker Toolbox (masApps), voir docs/commandpost.md
+      "commandpost" # Speed Editor ; dépend de Marker Toolbox (App Store), voir docs/commandpost.md
       "downie"
 
       # Accès distant, temporaire, pour dépanner : installe des services root.
@@ -80,15 +81,5 @@
       "google-gemini"
       "superwhisper"
     ];
-
-    # Identifiants : `mas search <nom>`.
-    # mas tourne sous le compte admin : celui-ci doit être connecté à l'App Store.
-    masApps = {
-      "Bitwarden" = 1352778147;
-      "Marker Toolbox" = 6446810965; # requis par CommandPost
-      "NordVPN" = 905953485;
-      "Things 3" = 904280696;
-      "WhatsApp" = 310633997;
-    };
   };
 }

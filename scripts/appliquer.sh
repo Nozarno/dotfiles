@@ -1,17 +1,40 @@
 #!/usr/bin/env bash
-# Applique la config système depuis la copie protégée /etc/nix-darwin.
+# Applique la config système à partir de ~/dotfiles, après vérification.
 #
-# Pourquoi une copie à part : c'est root qui applique la config. Si elle venait
-# de ~/dotfiles (modifiable par le compte standard), n'importe quel programme
-# lancé sous ce compte pourrait y glisser du code exécuté en root.
-# /etc/nix-darwin appartient à root et ne reçoit que ce qui est sur GitHub.
+# C'est root qui applique la config : il ne doit exécuter que ce que vous avez
+# validé. ~/dotfiles appartient au compte standard, donc n'importe quel
+# programme lancé sous ce compte peut le modifier. D'où trois garde-fous :
+#   1. root ne lit jamais ~/dotfiles directement : il importe les commits dans
+#      sa propre copie, /etc/nix-darwin, qui lui appartient ;
+#   2. il n'accepte que des commits signés par votre clé (agent Bitwarden, qui
+#      demande votre accord à chaque signature). La clé autorisée est lue dans
+#      sa copie, jamais dans ~/dotfiles (voir securite/LISEZMOI.md) ;
+#   3. il vous montre les changements et attend votre accord.
+# Les modifications non commitées ne sont jamais appliquées. GitHub ne sert
+# plus qu'à sauvegarder et partager le dépôt.
 #
 # Usage, depuis le compte standard, en tapant le chemin complet :
-#   /usr/bin/su admin -c "sudo /etc/nix-darwin/scripts/appliquer.sh"
+#   /usr/bin/su admin -c "sudo -H /etc/nix-darwin/scripts/appliquer.sh"
+# Option :
+#   --sans-verification  accepte des commits non signés (mise en place de la
+#                        clé, clé perdue). Relisez bien les changements.
 set -euo pipefail
 
 REPO=/etc/nix-darwin
 HOST=NozaBook
+STANDARD=nozarno
+SOURCE="/Users/$STANDARD/dotfiles"
+CLE="$REPO/securite/cle-de-signature.pub"
+
+verifier=1
+case "${1:-}" in
+  "") ;;
+  --sans-verification) verifier=0 ;;
+  *)
+    echo "Option inconnue : $1 (voir l'en-tête du script)." >&2
+    exit 1
+    ;;
+esac
 
 if [[ $EUID -ne 0 ]]; then
   echo "À lancer avec sudo depuis le compte admin (voir l'en-tête du script)." >&2
@@ -22,28 +45,76 @@ if [[ "$(cd "$(dirname "$0")/.." && pwd -P)" != "$REPO" ]]; then
   exit 1
 fi
 
+# Les réglages d'accessibilité (com.apple.universalaccess) sont protégés par
+# macOS : sans « Accès complet au disque » pour le terminal, l'activation
+# s'arrête en plein milieu, avant home-manager.
+tcc="/Users/$STANDARD/Library/Application Support/com.apple.TCC/TCC.db"
+if [[ -e "$tcc" ]] && ! head -c1 "$tcc" >/dev/null 2>&1; then
+  echo "Le terminal n'a pas l'Accès complet au disque." >&2
+  echo "Réglages Système → Confidentialité et sécurité → Accès complet au disque :" >&2
+  echo "activez votre terminal, quittez-le, rouvrez-le, puis relancez." >&2
+  exit 1
+fi
+
 cd "$REPO"
 
-echo "==> Récupération depuis GitHub"
-git fetch --quiet origin main
+echo "==> Récupération des commits de $SOURCE"
+if [[ -n "$(sudo -u "$STANDARD" -H git -C "$SOURCE" status --porcelain)" ]]; then
+  echo "    Des modifications ne sont pas commitées : elles ne seront pas appliquées."
+fi
+# Le paquet de commits est produit sous le compte standard (aucun droit de plus),
+# puis importé par root dans sa copie. Root n'exécute rien dans ~/dotfiles.
+paquet="$(mktemp)"
+signataires="$(mktemp)"
+trap 'rm -f "$paquet" "$signataires"' EXIT
+sudo -u "$STANDARD" -H git -C "$SOURCE" bundle create - HEAD >"$paquet" 2>/dev/null
+git fetch --quiet "$paquet" HEAD
+cible="$(git rev-parse FETCH_HEAD)"
 
-if [[ -n "$(git rev-list HEAD..origin/main)" ]]; then
+if [[ "$(git rev-parse HEAD)" == "$cible" ]]; then
+  echo "Aucun nouveau commit : reconstruction de la version actuelle."
+else
+  if ! git merge-base --is-ancestor HEAD "$cible"; then
+    echo "L'historique de ~/dotfiles ne prolonge pas la dernière config appliquée" >&2
+    echo "(commit réécrit ou retiré). Rien n'a changé." >&2
+    exit 1
+  fi
+
+  if ((verifier)); then
+    if [[ ! -s "$CLE" ]]; then
+      echo "Aucune clé de signature dans la config appliquée." >&2
+      echo "Mise en place : securite/LISEZMOI.md (option --sans-verification)." >&2
+      exit 1
+    fi
+    echo "* namespaces=\"git\" $(head -n1 "$CLE")" >"$signataires"
+    for commit in $(git rev-list HEAD.."$cible"); do
+      if ! git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$signataires" \
+        verify-commit "$commit" >/dev/null 2>&1; then
+        echo "Commit non signé par votre clé : $(git log -1 --format='%h %s' "$commit")" >&2
+        echo "Rien n'a changé. Si vous ne l'avez pas fait vous-même, quelque chose a" >&2
+        echo "modifié ~/dotfiles : inspectez-le avant tout." >&2
+        exit 1
+      fi
+    done
+    echo "    Tous les nouveaux commits sont signés par votre clé."
+  else
+    echo "    ⚠️  Vérification des signatures désactivée : relisez bien."
+  fi
+
   echo
   echo "Changements à appliquer :"
-  git log --oneline HEAD..origin/main
+  git log --oneline HEAD.."$cible"
   echo
-  git diff --stat HEAD origin/main
+  git diff --stat HEAD "$cible"
   echo
   read -rp "Voir le détail complet ? [o/N] " reponse
-  [[ "$reponse" == [oO] ]] && git diff HEAD origin/main | less -R
+  [[ "$reponse" == [oO] ]] && git diff HEAD "$cible" | less -R
   read -rp "Appliquer ces changements ? [o/N] " reponse
   if [[ "$reponse" != [oO] ]]; then
     echo "Annulé, rien n'a changé."
     exit 1
   fi
-  git merge --ff-only --quiet origin/main
-else
-  echo "Aucun changement sur GitHub : reconstruction de la version actuelle."
+  git merge --ff-only --quiet "$cible"
 fi
 
 # La copie reste à root, sans écriture pour les autres comptes.

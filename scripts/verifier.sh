@@ -41,13 +41,18 @@ check "Copie système /etc/nix-darwin présente" test -f /etc/nix-darwin/flake.n
 check "/etc/nix-darwin appartient entièrement à root" sh -c '[ -d /etc/nix-darwin ] && [ -z "$(find /etc/nix-darwin ! -user root -print -quit)" ]'
 check "/etc/nix-darwin non modifiable par $USER" sh -c '[ -d /etc/nix-darwin ] && [ -z "$(find /etc/nix-darwin -perm -o+w -print -quit)" ] && [ ! -w /etc/nix-darwin/flake.nix ]'
 check "/opt/homebrew non modifiable par $USER" sh -c '[ ! -w /opt/homebrew ] && [ ! -w /opt/homebrew/bin ]'
+check "Clé de signature des commits en place (securite/LISEZMOI.md)" test -s /etc/nix-darwin/securite/cle-de-signature.pub
 check "Seul root peut changer les sources de Nix (trusted-users)" sh -c '[ "$(nix config show trusted-users)" = root ]'
 check "Store Nix en lecture seule" sh -c '[ ! -w /nix/store ]'
+
+echo "Autorisations macOS"
+check "Terminal avec Accès complet au disque" head -c1 "$HOME/Library/Application Support/com.apple.TCC/TCC.db"
 
 echo "Config Nix"
 check "nix-darwin actif" test -e /run/current-system/sw/bin/darwin-rebuild
 check "Dépôt dans ~/dotfiles" test -f "$HOME/dotfiles/flake.nix"
 check "~/.zshenv lié au dépôt" sh -c "readlink -f '$HOME/.zshenv' | grep -q '^$HOME/dotfiles/'"
+check "~/.ssh/config lié au dépôt" sh -c "readlink -f '$HOME/.ssh/config' | grep -q '^$HOME/dotfiles/'"
 check "~/.config/zsh lié au dépôt" sh -c "readlink -f '$HOME/.config/zsh' | grep -q '^$HOME/dotfiles/'"
 check "zsh est le shell de connexion" sh -c 'dscl . -read ~ UserShell | grep -q zsh'
 check "direnv disponible" command -v direnv

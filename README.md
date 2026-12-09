@@ -20,6 +20,7 @@ modules/darwin/      macOS : préférences, sécurité, Homebrew
 modules/nixos/       NixOS : utilisateur, réseau, locale
 modules/home/        environnement utilisateur partagé partout (paquets CLI, liens)
 config/<outil>/      fichiers de config, organisés comme des paquets stow
+securite/            clé publique de signature des commits (vérifiée par root)
 templates/           environnements par projet (Rust, Python, PHP, web, IA locale)
 docs/                guides
 scripts/             installation et mise à jour
@@ -53,10 +54,12 @@ Deux comptes séparent les droits :
 Le compte standard ne lance jamais `brew` ni `sudo` directement : il passe par
 `su admin -c "…"` (fait automatiquement par les scripts).
 
-**Deux copies du dépôt** : `~/dotfiles` (copie de travail, au compte standard) et
-`/etc/nix-darwin` (copie système, à root). Root n'applique que la copie système,
-qui ne reçoit que ce qui est poussé sur GitHub, après relecture. Un programme
-lancé sous le compte standard ne peut donc pas injecter de code exécuté en root.
+**Commits signés** : `~/dotfiles` appartient au compte standard. Root n'applique
+que sa propre copie (`/etc/nix-darwin`), dans laquelle il importe uniquement les
+commits signés par votre clé (agent SSH de Bitwarden), après relecture. Un
+programme lancé sous le compte standard ne peut donc pas injecter de code
+exécuté en root. Pas besoin de passer par GitHub ni d'ouvrir de session admin.
+Mise en place : [securite/LISEZMOI.md](securite/LISEZMOI.md).
 Détails : [docs/installation.md](docs/installation.md#au-quotidien).
 
 ## Installation
@@ -69,14 +72,14 @@ Réinstallation complète d'un Mac, de la sauvegarde à la vérification :
 | `scripts/sauvegarde.sh` | avant de formater : image chiffrée des clés SSH/GPG et inventaire des apps |
 | `scripts/bootstrap.sh` | Mac neuf : Homebrew, Nix, clonage, première activation |
 | `scripts/verifier.sh` | après installation : contrôle sécurité, comptes et liens (ne modifie rien) |
-| `scripts/appliquer.sh` | applique la config depuis `/etc/nix-darwin`, après relecture des changements |
-| `scripts/update.sh` | met à jour les entrées du flake, pousse, puis applique |
+| `scripts/appliquer.sh` | importe vos commits signés de `~/dotfiles`, montre les changements, applique |
+| `scripts/update.sh` | met à jour les entrées du flake, commite, applique, puis pousse |
 
 La copie de travail doit être clonée dans `~/dotfiles`.
 
 | Machine | Première fois | Ensuite |
 |---|---|---|
-| Mac | voir [docs/installation.md](docs/installation.md) | `/usr/bin/su admin -c "sudo /etc/nix-darwin/scripts/appliquer.sh"` |
+| Mac | voir [docs/installation.md](docs/installation.md) | `/usr/bin/su admin -c "sudo -H /etc/nix-darwin/scripts/appliquer.sh"` |
 | NixOS | `sudo nixos-rebuild switch --flake ~/dotfiles#<nom>` | idem |
 | Linux + Nix | `nix run home-manager -- switch --flake ~/dotfiles#nozarno@<pc>` | `home-manager switch --flake …` |
 
