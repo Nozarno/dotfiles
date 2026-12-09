@@ -5,6 +5,15 @@
 typeset -U path fpath
 path=("$HOME/.local/bin" $path)
 
+# --- Agent SSH : Bitwarden, s'il tourne ---
+# ssh le trouve déjà via ~/.ssh/config ; git en a besoin ici pour signer les commits.
+# Bitwarden lancé après l'ouverture du terminal : ouvrez un nouveau terminal.
+for sock in "$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock" \
+            "$HOME/.bitwarden-ssh-agent.sock"; do
+  [[ -S "$sock" ]] && { export SSH_AUTH_SOCK="$sock"; break; }
+done
+unset sock
+
 # --- Historique court : seulement les 2 derniers jours (hors du dépôt) ---
 HISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history"
 mkdir -p "${HISTFILE:h}"

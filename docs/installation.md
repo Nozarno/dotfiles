@@ -84,7 +84,11 @@ Déconnectez-vous de `admin`.
 
 Connectez-vous en `nozarno`. Ajoutez votre Apple ID ici (iCloud, Localiser).
 
-Dans Terminal :
+Dans Terminal, d'abord : Réglages Système → Confidentialité et sécurité →
+**Accès complet au disque** → activez Terminal, puis quittez-le et rouvrez-le.
+Sans cela, l'activation s'arrête sur les réglages d'accessibilité
+(`com.apple.universalaccess`) avant d'avoir créé les liens dans `~` ; le script
+le vérifie et ouvre la page des réglages si besoin.
 
 ```sh
 curl -fsSLO https://raw.githubusercontent.com/Nozarno/dotfiles/main/scripts/bootstrap.sh
@@ -97,8 +101,8 @@ Le script :
 2. installe Rosetta 2 ;
 3. installe Homebrew **sous le compte `admin`** ;
 4. installe Nix ;
-5. clone le dépôt **deux fois** : `~/dotfiles`, votre copie de travail, et
-   `/etc/nix-darwin`, la copie système qui appartient à root (voir « Au quotidien ») ;
+5. clone le dépôt dans `~/dotfiles` (le vôtre) et dans `/etc/nix-darwin`
+   (la copie que root applique, voir « Au quotidien ») ;
 6. met de côté les fichiers de `/etc` que nix-darwin remplace ;
 7. active la config depuis `/etc/nix-darwin`.
 
@@ -110,18 +114,41 @@ Ouvrez ensuite **un nouveau terminal** pour charger le nouveau shell.
 
 ## 6. Restaurer et finaliser
 
-**Clés SSH : Bitwarden.** Les clés ne se copient plus : l'agent SSH de
-Bitwarden les fournit. `~/.ssh/config` est déjà lié au dépôt
-(`config/ssh/.ssh/config`) et pointe vers cet agent.
+Tout se fait depuis `nozarno` : pas besoin d'ouvrir de session `admin`.
 
-1. Ouvrez Bitwarden (installé depuis l'App Store), connectez-vous.
-2. Réglages → **Activer l'agent SSH**.
-3. Testez, et acceptez la demande d'autorisation de Bitwarden :
+**1. Apps du Mac App Store**, depuis votre compte, dans cet ordre (Bitwarden
+n'est accessible qu'une fois l'agent Cloudflare connecté) :
 
 ```sh
+mas install 6443476492   # Cloudflare One Agent : à connecter tout de suite
+mas install 1352778147   # Bitwarden
+mas install 6446810965   # Marker Toolbox (requis par CommandPost)
+mas install 905953485    # NordVPN
+mas install 904280696    # Things 3
+mas install 310633997    # WhatsApp
+```
+
+Connectez-vous d'abord à l'App Store (app App Store → Se connecter). Si `mas`
+échoue (« Failed to find pkg »), installez l'app depuis l'App Store
+directement. Ces apps ne sont pas gérées par la config : `mas` tournait sous
+`admin`, ce qui imposait d'y ouvrir une session.
+
+**2. Clés SSH : Bitwarden.** Les clés ne se copient plus : l'agent SSH de
+Bitwarden les fournit. `~/.ssh/config` est un lien vers le dépôt
+(`config/ssh/.ssh/config`), créé par home-manager : rien à déplacer.
+
+1. Ouvrez Bitwarden, connectez-vous.
+2. Réglages → **Activer l'agent SSH**.
+3. Ouvrez un nouveau terminal, testez, et acceptez la demande de Bitwarden :
+
+```sh
+ls -la ~/.ssh/config         # doit pointer vers ~/dotfiles/config/ssh/...
 ssh -T git@github.com        # « Hi Nozarno! »
 git -C ~/dotfiles remote set-url origin git@github.com:Nozarno/dotfiles.git
 ```
+
+**3. Clé de signature des commits** : root n'applique que vos commits signés.
+Mise en place unique : [securite/LISEZMOI.md](../securite/LISEZMOI.md).
 
 **Hôtes privés** (serveurs, alias GitHub pro…) : dans `~/.ssh/config.local`,
 hors dépôt. Pour imposer une clé précise à un hôte, déposez sa clé **publique**
@@ -146,14 +173,6 @@ Les clés encore présentes dans l'ancien `~/.ssh` (serveurs…) : importez-les
 dans Bitwarden **avant** de formater. La sauvegarde `ssh` devient alors
 inutile : `sauvegarde.sh --sans ssh`.
 
-**Apps du Mac App Store** : connectez-vous en `admin`, ouvrez l'App Store et
-connectez votre Apple ID (les apps sont installées par ce compte). Revenez en
-`nozarno` et réappliquez la config :
-
-```sh
-/usr/bin/su admin -c "sudo /etc/nix-darwin/scripts/appliquer.sh"
-```
-
 **Applications** : ouvrez chacune une première fois pour accorder les
 autorisations et saisir les licences. macOS demande l'accord du pare-feu pour
 les apps qui reçoivent des connexions : refusez par défaut.
@@ -174,39 +193,46 @@ app oubliée. Ajoutez-la à la config plutôt que de l'installer à la main.
 
 ## Au quotidien
 
-### Deux copies du dépôt
+### Le dépôt et la copie de root
 
 | Copie | Appartient à | Rôle |
 |---|---|---|
-| `~/dotfiles` | `nozarno` | copie de travail : vous y modifiez, commitez et poussez |
-| `/etc/nix-darwin` | `root` | copie système : la seule que root applique, elle ne reçoit que ce qui est sur GitHub |
+| `~/dotfiles` | `nozarno` | votre dépôt : vous y modifiez et commitez (signé) |
+| `/etc/nix-darwin` | `root` | la seule copie que root applique ; il y importe vos commits signés |
 
-**Pourquoi** : c'est root qui applique la config. Si root lisait `~/dotfiles`,
-n'importe quel programme lancé sous votre compte pourrait y glisser du code qui
-s'exécuterait ensuite en root. Avec la copie système, tout changement passe par
-un commit poussé sur GitHub, puis par votre relecture avant d'être appliqué.
+**Pourquoi** : c'est root qui applique la config. Si root appliquait
+`~/dotfiles` tel quel, n'importe quel programme lancé sous votre compte
+pourrait y glisser du code qui s'exécuterait ensuite en root. Root n'accepte
+donc que des commits signés par votre clé (Bitwarden demande votre accord à
+chaque signature), et vous montre les changements avant de les appliquer.
+GitHub ne sert plus qu'à sauvegarder le dépôt.
 
 Les fichiers de `config/` (zsh, git, Zed…) restent liés à `~/dotfiles` : ils ne
 concernent que votre compte, et une modification est prise en compte tout de suite.
 
 ### Modifier la config système
 
-1. Modifiez dans `~/dotfiles`, puis commitez et poussez.
+1. Modifiez dans `~/dotfiles`, puis commitez (Bitwarden demande votre accord).
 2. Appliquez :
 
 ```sh
-/usr/bin/su admin -c "sudo /etc/nix-darwin/scripts/appliquer.sh"
+/usr/bin/su admin -c "sudo -H /etc/nix-darwin/scripts/appliquer.sh"
 ```
 
-Le script récupère GitHub, vous montre les changements, demande votre accord,
-puis active la config. Tapez le chemin complet de `su` (`/usr/bin/su`) : un
-programme malveillant ne peut pas le détourner pour capter le mot de passe admin.
+Le script importe vos commits, vérifie leur signature, vous montre les
+changements, demande votre accord, puis active la config. Tapez le chemin
+complet de `su` (`/usr/bin/su`) : un programme malveillant ne peut pas le
+détourner pour capter le mot de passe admin. Votre compte n'a pas le droit
+d'utiliser `sudo` directement, c'est voulu. N'écrivez pas `~` dans une
+commande `su admin` : il y désigne le dossier d'`admin`.
+
+3. Poussez sur GitHub quand vous voulez (sauvegarde).
 
 | Action | Commande |
 |---|---|
-| Appliquer la config | `/usr/bin/su admin -c "sudo /etc/nix-darwin/scripts/appliquer.sh"` |
-| Tout mettre à jour (nixpkgs, apps…) | `~/dotfiles/scripts/update.sh` : met à jour, pousse, puis applique |
-| Revenir à la version précédente | `/usr/bin/su admin -c "sudo darwin-rebuild --rollback"` |
+| Appliquer la config | `/usr/bin/su admin -c "sudo -H /etc/nix-darwin/scripts/appliquer.sh"` |
+| Tout mettre à jour (nixpkgs, apps…) | `~/dotfiles/scripts/update.sh` : met à jour, commite, applique, pousse |
+| Revenir à la version précédente | `/usr/bin/su admin -c "sudo -H darwin-rebuild --rollback"` |
 | Modifier un fichier de `config/` | rien à faire, c'est pris en compte directement |
 
 ## Dépannage
@@ -231,6 +257,16 @@ de menus) :
 ```sh
 defaults delete com.apple.controlcenter; killall ControlCenter
 ```
+
+**« Could not write domain com.apple.universalaccess »** : le terminal n'a pas
+l'Accès complet au disque (voir étape 5). Activez-le, rouvrez le terminal,
+puis réappliquez.
+
+**« Commit non signé par votre clé »** : un commit de `~/dotfiles` n'est pas
+signé (Bitwarden fermé au moment du commit, ou terminal ouvert avant
+Bitwarden). Si c'est bien le vôtre, re-signez-le :
+`git commit --amend --no-edit -S` (dernier commit). Sinon, quelque chose a
+modifié votre dépôt : inspectez-le avant tout.
 
 **Un lien `~/.config/...` absent** : le dépôt n'est pas dans `~/dotfiles`, ou
 l'activation a échoué avant home-manager. Regardez la fin de la sortie de

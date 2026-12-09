@@ -1,0 +1,11 @@
+# Signature des commits du dépôt dotfiles (inclus seulement dans ~/dotfiles).
+# La clé privée reste dans Bitwarden : son agent signe après votre accord.
+# La clé publique est dans le dépôt : securite/cle-de-signature.pub.
+[gpg]
+	format = ssh
+[user]
+	signingkey = ~/dotfiles/securite/cle-de-signature.pub
+[commit]
+	gpgsign = true
+[tag]
+	gpgsign = true
