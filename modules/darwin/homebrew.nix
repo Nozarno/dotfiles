@@ -6,13 +6,15 @@
 # et lancer les installateurs .pkg qui demandent sudo. Le compte standard utilise
 # les apps mais ne lance jamais `brew` lui-même.
 #
-# Apps du Mac App Store : listées en bas de ce fichier, mais installées par `mas`
-# sous le compte STANDARD, avec son identifiant Apple (pas par Homebrew, qui
-# tourne sous admin et obligerait à se connecter à l'App Store côté admin).
+# Apps du Mac App Store : listées ci-dessous, installées par `mas` avec
+# l'identifiant Apple du compte STANDARD (pas par Homebrew, qui tourne sous admin
+# et obligerait à se connecter à l'App Store côté admin). `mas install` exige root :
+# il est lancé par root pendant l'activation, au nom du compte standard.
 {
   adminUser,
   username,
   pkgs,
+  lib,
   ...
 }:
 let
@@ -33,8 +35,8 @@ let
       builtins.mapAttrs (nom: id: ''
         if ! grep -q "^ *${toString id} " <<<"$deja"; then
           echo "App Store : installation de ${nom}"
-          if ! sortie="$(${mas} install ${toString id} 2>&1)" \
-            && ! sortie="$(${mas} get ${toString id} 2>&1)"; then
+          if ! sortie="$(masUtilisateur install ${toString id} 2>&1)" \
+            && ! sortie="$(masUtilisateur get ${toString id} 2>&1)"; then
             echo "  ⚠️  ${nom} non installée. Message de mas :" >&2
             echo "$sortie" | tail -n 3 | sed 's/^/      /' >&2
             echo "      Vérifiez la connexion à l'App Store (compte ${username}), ou installez-la une fois depuis l'App Store." >&2
@@ -117,14 +119,19 @@ in
     ];
   };
 
-  # Installation sous le compte standard, à chaque application de la config.
-  # Ne bloque jamais l'activation : une app qui échoue est signalée, c'est tout.
-  home-manager.users.${username} =
-    { lib, ... }:
-    {
-      home.activation.appsAppStore = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        deja="$(${mas} list 2>/dev/null || true)"
-        ${installerAppStore}
-      '';
-    };
+  # Installation à chaque application de la config, par root (mas l'exige) mais
+  # dans la session et au nom du compte standard : SUDO_USER/SUDO_UID désignent
+  # celui dont l'App Store est utilisé. Ne bloque jamais l'activation : une app
+  # qui échoue est signalée avec le message de mas.
+  system.activationScripts.postActivation.text = lib.mkAfter ''
+    echo "Apps du Mac App Store (compte ${username})..."
+    uid="$(id -u ${username})"
+    gid="$(id -g ${username})"
+    masUtilisateur() {
+      launchctl asuser "$uid" env HOME=/Users/${username} USER=${username} \
+        SUDO_USER=${username} SUDO_UID="$uid" SUDO_GID="$gid" ${mas} "$@"
+    }
+    deja="$(launchctl asuser "$uid" sudo -u ${username} ${mas} list 2>/dev/null || true)"
+    ${installerAppStore}
+  '';
 }
