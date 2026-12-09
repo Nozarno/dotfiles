@@ -15,7 +15,7 @@ Tout est déclaré dans `modules/darwin/homebrew.nix` :
 | Marker Toolbox | `mas` (Mac App Store) | **requis** : CommandPost v2 ne démarre que si une app LateNite du Mac App Store est présente |
 | DaVinci Resolve Studio | tap `nozarno/tap` | l'application pilotée |
 
-Marker Toolbox s'installe avec l'Apple ID du compte `admin` : il doit être
+Marker Toolbox s'installe avec l'Apple ID de votre compte `nozarno` : il doit être
 connecté à l'App Store (voir [installation.md](installation.md#6-restaurer-et-finaliser)).
 
 La v2 n'est plus activement développée. Une v3 est annoncée sur le Mac App Store :

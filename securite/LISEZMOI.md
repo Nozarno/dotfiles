@@ -2,7 +2,10 @@
 
 Root applique la config système (`scripts/appliquer.sh`). Pour qu'un programme
 lancé sous le compte standard ne puisse pas y glisser du code, root n'accepte
-que des commits **signés par la clé de `cle-de-signature.pub`**.
+une config dont le **dernier commit est signé par la clé de
+`cle-de-signature.pub`**. Ce commit vaut validation de tout ce qui précède,
+par exemple d'une PR fusionnée sur GitHub (dont les commits ne sont pas signés
+par vous) : après `git pull`, `git commit --allow-empty -m "Relu"`.
 
 - La clé privée est dans Bitwarden : chaque signature demande votre accord.
   Un programme malveillant peut modifier `~/dotfiles`, mais pas signer.

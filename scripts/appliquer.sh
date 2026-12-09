@@ -6,8 +6,8 @@
 # programme lancé sous ce compte peut le modifier. D'où trois garde-fous :
 #   1. root ne lit jamais ~/dotfiles directement : il importe les commits dans
 #      sa propre copie, /etc/nix-darwin, qui lui appartient ;
-#   2. il n'accepte que des commits signés par votre clé (agent Bitwarden, qui
-#      demande votre accord à chaque signature). La clé autorisée est lue dans
+#   2. le dernier commit doit être signé par votre clé (agent Bitwarden, qui
+#      demande votre accord à chaque signature) : il valide tout ce qui précède. La clé autorisée est lue dans
 #      sa copie, jamais dans ~/dotfiles (voir securite/LISEZMOI.md) ;
 #   3. il vous montre les changements et attend votre accord.
 # Les modifications non commitées ne sont jamais appliquées. GitHub ne sert
@@ -40,7 +40,8 @@ if [[ $EUID -ne 0 ]]; then
   echo "À lancer avec sudo depuis le compte admin (voir l'en-tête du script)." >&2
   exit 1
 fi
-if [[ "$(cd "$(dirname "$0")/.." && pwd -P)" != "$REPO" ]]; then
+# pwd -P des deux côtés : sur macOS, /etc est un lien vers /private/etc.
+if [[ "$(cd "$(dirname "$0")/.." && pwd -P)" != "$(cd "$REPO" && pwd -P)" ]]; then
   echo "Ce script ne s'exécute que depuis $REPO, jamais depuis ~/dotfiles." >&2
   exit 1
 fi
@@ -87,16 +88,18 @@ else
       exit 1
     fi
     echo "* namespaces=\"git\" $(head -n1 "$CLE")" >"$signataires"
-    for commit in $(git rev-list HEAD.."$cible"); do
-      if ! git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$signataires" \
-        verify-commit "$commit" >/dev/null 2>&1; then
-        echo "Commit non signé par votre clé : $(git log -1 --format='%h %s' "$commit")" >&2
-        echo "Rien n'a changé. Si vous ne l'avez pas fait vous-même, quelque chose a" >&2
-        echo "modifié ~/dotfiles : inspectez-le avant tout." >&2
-        exit 1
-      fi
-    done
-    echo "    Tous les nouveaux commits sont signés par votre clé."
+    # Seul le dernier commit doit être signé par vous : il vaut validation de tout
+    # ce qui précède (y compris des commits venus de GitHub, comme une PR
+    # fusionnée). Les changements complets sont affichés juste après.
+    if ! git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$signataires" \
+      verify-commit "$cible" >/dev/null 2>&1; then
+      echo "Le dernier commit n'est pas signé par votre clé : $(git log -1 --format='%h %s' "$cible")" >&2
+      echo "Si ces changements viennent de vous ou d'une PR que vous avez relue, validez-les" >&2
+      echo "par un commit signé :  git -C ~/dotfiles commit --allow-empty -m \"Relu\"" >&2
+      echo "Sinon, quelque chose a modifié ~/dotfiles : inspectez-le avant tout. Rien n'a changé." >&2
+      exit 1
+    fi
+    echo "    Dernier commit signé par votre clé."
   else
     echo "    ⚠️  Vérification des signatures désactivée : relisez bien."
   fi

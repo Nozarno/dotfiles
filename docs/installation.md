@@ -116,22 +116,24 @@ Ouvrez ensuite **un nouveau terminal** pour charger le nouveau shell.
 
 Tout se fait depuis `nozarno` : pas besoin d'ouvrir de session `admin`.
 
-**1. Apps du Mac App Store**, depuis votre compte, dans cet ordre (Bitwarden
-n'est accessible qu'une fois l'agent Cloudflare connecté) :
+**1. Apps du Mac App Store** : elles sont dans la config
+(`modules/darwin/homebrew.nix`, liste `appStore`) et s'installent sous votre
+compte, avec votre identifiant Apple. Pendant l'étape 5, elles ont échoué si
+vous n'étiez pas encore connecté à l'App Store : c'est normal, l'activation
+continue.
+
+1. Ouvrez l'App Store et connectez-vous (depuis `nozarno`).
+2. Réappliquez la config : les apps manquantes s'installent.
 
 ```sh
-mas install 6443476492   # Cloudflare One Agent : à connecter tout de suite
-mas install 1352778147   # Bitwarden
-mas install 6446810965   # Marker Toolbox (requis par CommandPost)
-mas install 905953485    # NordVPN
-mas install 904280696    # Things 3
-mas install 310633997    # WhatsApp
+/usr/bin/su admin -c "sudo -H /etc/nix-darwin/scripts/appliquer.sh"
 ```
 
-Connectez-vous d'abord à l'App Store (app App Store → Se connecter). Si `mas`
-échoue (« Failed to find pkg »), installez l'app depuis l'App Store
-directement. Ces apps ne sont pas gérées par la config : `mas` tournait sous
-`admin`, ce qui imposait d'y ouvrir une session.
+3. Connectez **Cloudflare One Agent** en premier : Bitwarden n'est accessible
+   qu'à travers lui.
+
+Si une app reste en échec, installez-la une fois depuis l'App Store
+directement ; elle sera ensuite reconnue.
 
 **2. Clés SSH : Bitwarden.** Les clés ne se copient plus : l'agent SSH de
 Bitwarden les fournit. `~/.ssh/config` est un lien vers le dépôt
@@ -203,8 +205,8 @@ app oubliée. Ajoutez-la à la config plutôt que de l'installer à la main.
 **Pourquoi** : c'est root qui applique la config. Si root appliquait
 `~/dotfiles` tel quel, n'importe quel programme lancé sous votre compte
 pourrait y glisser du code qui s'exécuterait ensuite en root. Root n'accepte
-donc que des commits signés par votre clé (Bitwarden demande votre accord à
-chaque signature), et vous montre les changements avant de les appliquer.
+donc que si le dernier commit est signé par votre clé (Bitwarden demande votre
+accord à chaque signature), et vous montre les changements avant de les appliquer.
 GitHub ne sert plus qu'à sauvegarder le dépôt.
 
 Les fichiers de `config/` (zsh, git, Zed…) restent liés à `~/dotfiles` : ils ne
@@ -227,6 +229,11 @@ d'utiliser `sudo` directement, c'est voulu. N'écrivez pas `~` dans une
 commande `su admin` : il y désigne le dossier d'`admin`.
 
 3. Poussez sur GitHub quand vous voulez (sauvegarde).
+
+**Après une PR fusionnée sur GitHub** : `git -C ~/dotfiles pull`, relisez, puis
+`git -C ~/dotfiles commit --allow-empty -m "Relu : PR n"` (signé) avant
+d'appliquer. Les commits de GitHub ne sont pas signés par votre clé : ce commit
+vaut validation.
 
 | Action | Commande |
 |---|---|
@@ -262,10 +269,11 @@ defaults delete com.apple.controlcenter; killall ControlCenter
 l'Accès complet au disque (voir étape 5). Activez-le, rouvrez le terminal,
 puis réappliquez.
 
-**« Commit non signé par votre clé »** : un commit de `~/dotfiles` n'est pas
-signé (Bitwarden fermé au moment du commit, ou terminal ouvert avant
-Bitwarden). Si c'est bien le vôtre, re-signez-le :
-`git commit --amend --no-edit -S` (dernier commit). Sinon, quelque chose a
+**« Le dernier commit n'est pas signé par votre clé »** : soit il vient de
+GitHub (PR fusionnée puis `git pull`), soit Bitwarden était fermé au moment du
+commit (ou le terminal ouvert avant Bitwarden). Si vous avez relu ces
+changements, validez-les par un commit signé, puis réappliquez :
+`git -C ~/dotfiles commit --allow-empty -m "Relu"`. Sinon, quelque chose a
 modifié votre dépôt : inspectez-le avant tout.
 
 **Un lien `~/.config/...` absent** : le dépôt n'est pas dans `~/dotfiles`, ou

@@ -6,10 +6,41 @@
 # et lancer les installateurs .pkg qui demandent sudo. Le compte standard utilise
 # les apps mais ne lance jamais `brew` lui-même.
 #
-# Apps du Mac App Store : plus gérées ici. `mas` tournait sous le compte admin, ce
-# qui obligeait à ouvrir une session admin pour s'y connecter à l'App Store. Elles
-# s'installent depuis le compte standard : liste dans docs/installation.md, étape 6.
-{ adminUser, ... }:
+# Apps du Mac App Store : listées en bas de ce fichier, mais installées par `mas`
+# sous le compte STANDARD, avec son identifiant Apple (pas par Homebrew, qui
+# tourne sous admin et obligerait à se connecter à l'App Store côté admin).
+{
+  adminUser,
+  username,
+  pkgs,
+  ...
+}:
+let
+  # Identifiants : `mas search <nom>`. Ajouter une ligne l'installe à la prochaine
+  # application ; en retirer une ne désinstalle pas l'app (à faire à la main).
+  appStore = {
+    "Cloudflare One Agent" = 6443476492; # à connecter en premier : Bitwarden en dépend
+    "Bitwarden" = 1352778147;
+    "Marker Toolbox" = 6446810965; # requis par CommandPost
+    "NordVPN" = 905953485;
+    "Things 3" = 904280696;
+    "WhatsApp" = 310633997;
+  };
+
+  mas = "${pkgs.mas}/bin/mas";
+  installerAppStore = builtins.concatStringsSep "\n" (
+    builtins.attrValues (
+      builtins.mapAttrs (nom: id: ''
+        if ! grep -q "^ *${toString id} " <<<"$deja"; then
+          echo "App Store : installation de ${nom}"
+          ${mas} install ${toString id} >/dev/null 2>&1 \
+            || ${mas} get ${toString id} >/dev/null 2>&1 \
+            || echo "  ⚠️  ${nom} non installée : connectez-vous à l'App Store (compte ${username}), puis réappliquez." >&2
+        fi
+      '') appStore
+    )
+  );
+in
 {
   homebrew = {
     enable = true;
@@ -82,4 +113,15 @@
       "superwhisper"
     ];
   };
+
+  # Installation sous le compte standard, à chaque application de la config.
+  # Ne bloque jamais l'activation : une app qui échoue est signalée, c'est tout.
+  home-manager.users.${username} =
+    { lib, ... }:
+    {
+      home.activation.appsAppStore = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        deja="$(${mas} list 2>/dev/null || true)"
+        ${installerAppStore}
+      '';
+    };
 }
