@@ -21,6 +21,7 @@ let
   # Identifiants : `mas search <nom>`. Ajouter une ligne l'installe à la prochaine
   # application ; en retirer une ne désinstalle pas l'app (à faire à la main).
   appStore = {
+
     "Cloudflare One Agent" = 6443476492; # à connecter en premier : Bitwarden en dépend
     "Bitwarden" = 1352778147;
     "Marker Toolbox" = 6446810965; # requis par CommandPost
