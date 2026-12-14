@@ -117,6 +117,7 @@ in
       "claude"
       "google-gemini"
       "superwhisper"
+      "lm-studio-bionic"
     ];
   };
 
