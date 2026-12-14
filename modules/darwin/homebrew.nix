@@ -72,7 +72,8 @@ in
     casks = [
       # Système
       "alt-tab"
-      #"mac-mouse-fix" # gestes et boutons de la MX Master 3, à la place de Logi Options+
+
+      "logi-options+" # gestes et boutons de la MX Master 3, à la place de Logi Options+
       "the-unarchiver"
 
       # Navigateurs
